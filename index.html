@@ -14,8 +14,8 @@
     <link rel="canonical" href="https://ot404.com/" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=11" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=11" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=13" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=13" />
     <meta name="theme-color" content="#0e0e0e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -84,8 +84,6 @@
           "closes": "23:00"
         }
       ],
-      "priceRange": "FCFA",
-      "currenciesAccepted": "XOF",
       "paymentAccepted": "Cash, Mobile Money, Wave, Orange Money",
       "areaServed": {
         "@type": "City",
@@ -101,15 +99,8 @@
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "Réparation mobile",
-              "description": "Écran, connecteur, batterie, charge, caméra — iPhone, Android, tablettes",
-              "serviceType": "Mobile Phone Repair"
-            },
-            "priceSpecification": {
-              "@type": "PriceSpecification",
-              "priceCurrency": "XOF",
-              "minPrice": 5000,
-              "description": "Fourchette indicative à partir de 5 000 FCFA"
+              "name": "Téléphones et tablettes",
+              "description": "Écran, batterie, charge et caméra. Si le tactile ne répond plus, je teste l’écran et sa connexion. Si la charge est irrégulière, je vérifie le port et la batterie pour savoir quelle pièce remplacer."
             }
           },
           {
@@ -117,41 +108,24 @@
             "itemOffered": {
               "@type": "Service",
               "name": "Microsoudure",
-              "description": "Intervention sur cartes mères et composants électroniques de petite taille",
-              "serviceType": "Micro Soldering"
-            },
-            "priceSpecification": {
-              "@type": "PriceSpecification",
-              "priceCurrency": "XOF",
-              "minPrice": 15000,
-              "description": "Fourchette indicative à partir de 15 000 FCFA"
+              "description": "Connecteurs, pistes et puces. Un connecteur arraché peut aussi endommager les pistes de la carte mère. Je les inspecte au microscope pour voir si je peux rétablir les connexions sans changer toute la carte."
             }
           },
           {
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "Réparation ordinateurs",
-              "description": "Diagnostic, optimisation et réparation matérielle pour PC et portables",
-              "serviceType": "Computer Repair"
-            },
-            "priceSpecification": {
-              "@type": "PriceSpecification",
-              "priceCurrency": "XOF",
-              "minPrice": 10000,
-              "description": "Fourchette indicative à partir de 10 000 FCFA"
+              "name": "Ordinateurs",
+              "description": "Lenteurs, surchauffe et démarrage. Si le PC chauffe et s’éteint, je contrôle la ventilation. S’il reste bloqué au démarrage, je vérifie le stockage et le système pour distinguer une panne matérielle d’un problème logiciel."
             }
           },
           {
             "@type": "Offer",
             "itemOffered": {
               "@type": "Service",
-              "name": "Diagnostic",
-              "description": "Analyse complète de votre appareil avec devis clair",
-              "serviceType": "Diagnostic"
-            },
-            "price": 0,
-            "priceCurrency": "XOF"
+              "name": "Autres appareils",
+              "description": "Alimentation et faux contacts. L’appareil ne s’allume plus ou se coupe quand le câble bouge ? Envoyez une photo de la prise et de la référence sur WhatsApp. Je vous dirai si je peux le prendre en charge avant votre déplacement."
+            }
           }
         ]
       },
@@ -181,10 +155,10 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Combien coûte un diagnostic ?",
+          "name": "Comment se passe le diagnostic ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Le diagnostic est gratuit. Nous analysons votre appareil et vous donnons un devis clair avant toute intervention."
+            "text": "Le diagnostic est gratuit. Je vérifie les symptômes, identifie la cause et vous explique les options. Je commence la réparation avec votre accord."
           }
         },
         {
@@ -246,9 +220,9 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ot404-trap.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/dm-sans-latin.woff2" crossorigin>
     <link rel="preload" as="image" href="assets/portrait.webp">
-    <link rel="manifest" href="manifest.webmanifest?v=11">
-    <link rel="stylesheet" href="styles.css?v=11">
-    <script defer src="script.js?v=11"></script>
+    <link rel="manifest" href="manifest.webmanifest?v=13">
+    <link rel="stylesheet" href="styles.css?v=13">
+    <script defer src="script.js?v=13"></script>
   </head>
   <body id="accueil">
     <a href="#contenu" class="skip">Aller au contenu</a>
@@ -260,7 +234,7 @@
               <a href="#accueil" aria-label="Accueil OT404 COMP."><img class="logo" src="assets/logo-ot404comp.png" width="1251" height="312" alt="OT404 COMP."></a>
 
               <nav id="menu" aria-label="Navigation principale">
-                <a href="#atelier">L’atelier</a><a href="#services">Tarifs</a><a href="#contact">Contact</a>
+                <a href="#atelier">L’atelier</a><a href="#services">Services</a><a href="#contact">Contact</a>
                 <a class="extra" href="#temoignages">Avis</a><a class="extra" href="#faq">FAQ</a>
               </nav>
               <a href="#devis" class="pill">Demander un devis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
@@ -276,8 +250,8 @@
               <image href="assets/portrait.webp" width="1086" height="1448" filter="url(#ambre)"/>
             </svg>
             <div class="intro">
-              <p>Atelier à Dakar</p>
-              <h1 id="hero-title">Réparation<br>électronique</h1>
+              <p>Du mobile au PC</p>
+              <h1 id="hero-title"><span>Réparation</span><br><span>électronique</span></h1>
             </div>
             <div class="aside">
               <strong>Diagnostic <br>gratuit.</strong>
@@ -305,7 +279,7 @@
             <h2>Réparer<br>jusqu’au dernier<br>composant<em>.</em></h2>
           </div>
           <div><p>Je diagnostique la panne et vous explique la réparation avant d’intervenir.</p>
-            <a class="pill" href="#tarifs">Voir les tarifs <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a class="pill" href="#services">Voir les services <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           </div>
         </div>
         <div class="gallery">
@@ -341,13 +315,13 @@
         </dialog>
       </section>
       <section class="wrap split section" id="services">
-        <div id="tarifs"><span class="label">Services et tarifs</span><h2>Que faut-il <br>réparer<em>&nbsp;?</em></h2>
-          <p>Ces prix sont indicatifs. Après le diagnostic, on vous communique le montant exact. Les travaux commencent avec votre accord.</p>
+        <div id="tarifs"><span class="label">Nos services</span><h2>Que faut‑il <br>réparer<em>&nbsp;?</em></h2>
+          <p>Sélectionnez un service pour découvrir les pannes courantes et ce que je vérifie en atelier.</p>
         </div>
-        <div class="list prices"><details name="service" id="service-mobile"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM11 19h2M10 5h4"/></svg><strong>Téléphones & tablettes</strong><span>Dès 5 000 FCFA</span><i></i></summary><div><p>Écran cassé, batterie usée, caméra floue ou problème de charge. Nous vérifions la pièce en cause sur iPhone, Android et tablette.</p><a class="line" href="#devis" data-pick="mobile">Demander un devis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details>
-<details name="service" id="service-chip"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><strong>Microsoudure</strong><span>Dès 15 000 FCFA</span><i></i></summary><div><p>Un connecteur arraché, une piste coupée ou une puce en panne ? Nous examinons la carte mère au microscope pour cibler le composant à réparer.</p><a class="line" href="#devis" data-pick="chip">Demander un devis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details>
-<details name="service" id="service-pc"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V5q0-1 1-1h16q1 0 1 1v11M1 16h22l-2 4H3z"/></svg><strong>Ordinateurs</strong><span>Dès 10 000 FCFA</span><i></i></summary><div><p>Votre PC ralentit, chauffe ou ne démarre plus ? Nous contrôlons le système et les composants pour identifier la panne sur ordinateur fixe ou portable.</p><a class="line" href="#devis" data-pick="pc">Demander un devis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details>
-<details name="service" id="service-other"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v5m8-5v5M5 8h14v3a7 7 0 1 1-14 0ZM12 18v4"/></svg><strong>Autres appareils</strong><span>Sur devis</span><i></i></summary><div><p>Indiquez la référence de votre appareil électronique et décrivez la panne. L’atelier vous confirmera si une intervention est possible.</p><a class="line" href="#devis" data-pick="other">Demander un devis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details>
+        <div class="list repairs"><details name="service" id="service-mobile"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM11 19h2M10 5h4"/></svg><strong>Téléphones et tablettes</strong><span>Écran, batterie, charge et caméra</span><i></i></summary><div><p>Si le tactile ne répond plus, je teste l’écran et sa connexion. Si la charge est irrégulière, je vérifie le port et la batterie pour savoir quelle pièce remplacer.</p><a class="line" href="#devis" data-pick="mobile">Demander un devis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details>
+<details name="service" id="service-chip"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><strong>Microsoudure</strong><span>Connecteurs, pistes et puces</span><i></i></summary><div><p>Un connecteur arraché peut aussi endommager les pistes de la carte mère. Je les inspecte au microscope pour voir si je peux rétablir les connexions sans changer toute la carte.</p><a class="line" href="#devis" data-pick="chip">Demander un devis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details>
+<details name="service" id="service-pc"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V5q0-1 1-1h16q1 0 1 1v11M1 16h22l-2 4H3z"/></svg><strong>Ordinateurs</strong><span>Lenteurs, surchauffe et démarrage</span><i></i></summary><div><p>Si le PC chauffe et s’éteint, je contrôle la ventilation. S’il reste bloqué au démarrage, je vérifie le stockage et le système pour distinguer une panne matérielle d’un problème logiciel.</p><a class="line" href="#devis" data-pick="pc">Demander un devis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details>
+<details name="service" id="service-other"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v5m8-5v5M5 8h14v3a7 7 0 1 1-14 0ZM12 18v4"/></svg><strong>Autres appareils</strong><span>Alimentation et faux contacts</span><i></i></summary><div><p>L’appareil ne s’allume plus ou se coupe quand le câble bouge ? Envoyez une photo de la prise et de la référence sur WhatsApp. Je vous dirai si je peux le prendre en charge avant votre déplacement.</p><a class="line" href="#devis" data-pick="other">Demander un devis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></details>
 </div>
       </section>
 
@@ -391,7 +365,7 @@
       </section>
       <section class="section wrap split" id="faq">
         <div><span class="label">FAQ</span><h2>Questions <br>fréquentes<em>.</em></h2></div>
-        <div class="list"><details><summary>Combien coûte un diagnostic ?<i></i></summary><p>Le diagnostic est gratuit. Nous analysons votre appareil et vous donnons un devis clair avant toute intervention.</p></details>
+        <div class="list"><details><summary>Comment se passe le diagnostic ?<i></i></summary><p>Le diagnostic est gratuit. Je vérifie les symptômes, identifie la cause et vous explique les options. Je commence la réparation avec votre accord.</p></details>
 <details><summary>Combien de temps prend une réparation ?<i></i></summary><p>La plupart des réparations sont faites en 24 à 48h. Les cas complexes (microsoudure) peuvent prendre 2 à 3 jours.</p></details>
 <details><summary>Réparez-vous tous les modèles de téléphones ?<i></i></summary><p>Oui, nous réparons iPhone, Samsung, Huawei, Xiaomi, Tecno, Infinix et tous les autres modèles Android et iOS.</p></details>
 <details><summary>Que se passe-t-il si la réparation échoue ?<i></i></summary><p>Si nous ne pouvons pas réparer votre appareil, vous ne payez rien. Pas de réparation, pas de frais.</p></details>

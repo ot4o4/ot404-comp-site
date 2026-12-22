@@ -171,7 +171,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 function revealService() {
   const target = document.getElementById(location.hash.slice(1));
-  if (target?.matches('.prices details')) {
+  if (target?.matches('.repairs details')) {
     target.open = true;
     target.scrollIntoView({block:'start'});
   }
@@ -203,3 +203,23 @@ document.querySelectorAll('[data-dialog]').forEach(button => {
     showSpot(null);
   });
 });
+
+// Trigger only once, with no hidden state before the observer runs.
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const entrances = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      entrances.unobserve(target);
+      if (!target.matches(':focus-within, :target') && target.getBoundingClientRect().top > 0) {
+        target.classList.add('in-view');
+      }
+    }
+  }, {rootMargin:'0px 0px 42px'});
+  document.querySelectorAll('.brands, .editorial, .gallery, .reviews, .repairs').forEach(group => {
+    [...group.children].forEach((child, index) => {
+      child.style.setProperty('--delay', index * 55 + 'ms');
+      entrances.observe(child);
+    });
+  });
+  document.querySelectorAll('.section h2').forEach(title => entrances.observe(title));
+}

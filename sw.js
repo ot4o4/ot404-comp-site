@@ -1,8 +1,8 @@
-const version = 'ot404-v11';
+const version = 'ot404-v13';
 const files = [
-  './','./404.html','./styles.css?v=11','./script.js?v=11','./favicon.svg?v=11',
-  './manifest.webmanifest?v=11','./assets/logo-ot404comp.png','./assets/eclate.webp',
-  './assets/fonts/ot404-trap.woff2','./assets/fonts/dm-sans-latin.woff2','./assets/apple-touch-icon.png?v=11',
+  './','./404.html','./styles.css?v=13','./script.js?v=13','./favicon.svg?v=13',
+  './manifest.webmanifest?v=13','./assets/logo-ot404comp.png','./assets/eclate.webp',
+  './assets/fonts/ot404-trap.woff2','./assets/fonts/dm-sans-latin.woff2','./assets/apple-touch-icon.png?v=13',
   './assets/portrait.webp','./assets/circuit-board-ot404.jpg','./assets/products/web/iphone-pro-black-warm.jpg',
   './assets/technicien-ot404.jpg','./assets/poster-microsoudure.jpg'
 ];
