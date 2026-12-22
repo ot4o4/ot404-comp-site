@@ -1,12 +1,14 @@
-const version = 'ot404-v16';
+const version = 'ot404-v17';
 const files = [
-  './','./404.html','./styles.css?v=16','./script.js?v=16','./favicon.svg?v=16',
-  './manifest.webmanifest?v=16','./assets/phone3d.js?v=16',
+  './','./404.html','./styles.css?v=17','./script.js?v=17','./favicon.svg?v=17',
+  './manifest.webmanifest?v=17','./assets/atelier/explorer.js?v=17',
   './assets/logo-ot404comp.png','./assets/fonts/ot404-trap.woff2','./assets/fonts/dm-sans-latin.woff2',
-  './assets/apple-touch-icon.png?v=16','./assets/portrait.webp?v=16','./assets/circuit-board-ot404.jpg',
-  './assets/products/web/iphone-pro-black-warm.jpg','./assets/technicien-ot404.jpg','./assets/poster-microsoudure.jpg'
+  './assets/apple-touch-icon.png?v=17','./assets/portrait.webp?v=17','./assets/circuit-board-ot404.jpg',
+  './assets/technicien-ot404.jpg','./assets/poster-microsoudure.jpg',
+  ...['phone','laptop','headphones','console'].map(key=>'./assets/atelier/'+key+'-small.webp')
 ];
-const allowed = new Set(files.map(path => new URL(path,self.registration.scope).href));
+const absolute = path => new URL(path,self.registration.scope).href;
+const allowed = new Set(files.map(absolute));
 self.addEventListener('install',event => event.waitUntil(
   caches.open(version).then(cache => cache.addAll(files)).then(() => self.skipWaiting())
 ));
@@ -14,12 +16,24 @@ self.addEventListener('activate',event => event.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(key => /^ot404-v\d+$/.test(key) && key !== version)
     .map(key => caches.delete(key)))).then(() => self.clients.claim())
 ));
+// Les maquettes et le moteur ne sont mis en cache qu’à leur première utilisation.
+async function cached(req) {
+  const cache = await caches.open(version);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const response = await fetch(req);
+  if (response.ok) {
+    try { await cache.put(req,response.clone()); } catch { /* Quota local atteint. */ }
+  }
+  return response;
+}
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     event.respondWith(fetch(req).catch(() => caches.match('./')));
-  } else if (allowed.has(req.url)) {
-    event.respondWith(caches.open(version).then(cache => cache.match(req)).then(hit => hit || fetch(req)).catch(() => fetch(req)));
+  } else if (allowed.has(req.url) || req.url.startsWith(absolute('./assets/atelier/')) ||
+             req.url.startsWith(absolute('./assets/tex-')) || req.url === absolute('./assets/phone3d.js')) {
+    event.respondWith(cached(req).catch(() => fetch(req)));
   }
 });

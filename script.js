@@ -53,17 +53,24 @@ const deviceType = $('#type');
 const description = $('#problemText');
 let preset = '';
 
+function prepareQuote(type, issue = '') {
+  deviceType.value = type;
+  if (!description.value.trim() || description.value === preset) {
+    preset = issue ? issue + ' — ' : '';
+    description.value = preset;
+    description.setCustomValidity('');
+  }
+}
 document.querySelectorAll('[data-pick]').forEach(link => {
-  link.addEventListener('click', () => {
-    deviceType.value = link.dataset.pick;
-    if (!description.value.trim() || description.value === preset) {
-      preset = link.dataset.issue ? link.dataset.issue + ' : ' : '';
-      description.value = preset;
-      description.setCustomValidity('');
-    }
-  });
+  link.addEventListener('click', () => prepareQuote(link.dataset.pick, link.dataset.issue));
 });
-
+form.addEventListener('quote-part', event => {
+  const { type, issue } = event.detail;
+  prepareQuote(type, issue);
+  document.getElementById('devis').scrollIntoView({block:'start'});
+  description.focus({preventScroll:true});
+  description.setSelectionRange(description.value.length, description.value.length);
+});
 deviceType.addEventListener('change', () => {
   if (description.value === preset) description.value = '';
   preset = '';
@@ -192,24 +199,6 @@ function revealService() {
 window.addEventListener('hashchange', revealService);
 revealService();
 
-document.querySelectorAll('.categories a').forEach(link => {
-  link.addEventListener('click', () => {
-    const target = document.querySelector(link.hash);
-    if (target?.tagName === 'DETAILS') target.open = true;
-  });
-});
-
-document.querySelectorAll('[data-open-explorer]').forEach(button => {
-  button.addEventListener('click', () => {
-    const mode = button.dataset.openExplorer;
-    if (window.ot404Explorer) {
-      window.ot404Explorer.open(mode);
-    } else {
-      $('#explorer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  });
-});
-
 document.querySelectorAll('[data-dialog]').forEach(button => {
   const dialog = document.getElementById(button.dataset.dialog);
   if (!dialog) return;
@@ -249,7 +238,7 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
     },
     { rootMargin: '0px 0px 42px' }
   );
-  document.querySelectorAll('.brands, .editorial, .gallery, .project-list, .reviews, .repairs').forEach(group => {
+  document.querySelectorAll('.editorial, .gallery').forEach(group => {
     [...group.children].forEach((child, index) => {
       child.style.setProperty('--delay', index * 48 + 'ms');
       entrances.observe(child);

@@ -14,8 +14,8 @@
     <link rel="canonical" href="https://ot404.com/" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=16" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=16" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=17" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=17" />
     <meta name="theme-color" content="#0c0c0e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -219,12 +219,11 @@
 
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ot404-trap.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/dm-sans-latin.woff2" crossorigin>
-    <link rel="preload" as="image" href="assets/portrait.webp?v=16">
-    <link rel="manifest" href="manifest.webmanifest?v=16">
-    <link rel="stylesheet" href="styles.css?v=16">
-    <script defer src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
-    <script defer src="script.js?v=16"></script>
-    <script defer src="assets/phone3d.js?v=16"></script>
+    <link rel="preload" as="image" href="assets/portrait.webp?v=17">
+    <link rel="manifest" href="manifest.webmanifest?v=17">
+    <link rel="stylesheet" href="styles.css?v=17">
+    <script defer src="script.js?v=17"></script>
+    <script type="module" src="assets/atelier/explorer.js?v=17"></script>
   </head>
   <body id="accueil">
     <a href="#contenu" class="skip">Aller au contenu</a>
@@ -236,101 +235,49 @@
               <a href="#accueil" aria-label="Accueil OT404 COMP."><img class="logo" src="assets/logo-ot404comp.png" width="1251" height="312" alt="OT404 COMP."></a>
 
               <nav id="menu" aria-label="Navigation principale">
-                <a href="#explorer">Explorer 3D</a>
                 <a href="#services">Services</a>
+                <a href="#atelier">L’atelier</a>
                 <a href="#projets">Projets</a>
                 <a href="#contact">Contact</a>
+                <a class="extra" href="#explorer">Explorer en 3D</a>
                 <a class="extra" href="#temoignages">Avis</a>
                 <a class="extra" href="#faq">FAQ</a>
               </nav>
-              <a href="#devis" class="pill">Devis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+              <a class="call-icon" href="tel:+221772947958" aria-label="Appeler OT404 au 77 294 79 58" title="Appeler OT404">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 3H5a2 2 0 0 0-2 2.3C4 14.1 10 20 18.7 21a2 2 0 0 0 2.3-2v-3.3l-5-2-2 2A15 15 0 0 1 8.3 10l2-2z"/></svg>
+              <span>77 294 79 58</span></a>
               <button id="toggle" aria-controls="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
             </header>
 
-            <img class="portrait" src="assets/portrait.webp?v=16" width="1200" height="1600" alt="" aria-hidden="true" fetchpriority="high" decoding="sync">
+            <img class="portrait" src="assets/portrait.webp?v=17" width="1200" height="1600" alt="" aria-hidden="true" fetchpriority="high" decoding="sync">
 
             <div class="intro">
-              <p>Chez OTcomp</p>
-              <h1 id="hero-title"><span>Réparation</span><br><span>électronique</span></h1>
-            </div>
-
-            <div class="aside">
-              <div class="aside-copy">
-                <strong>Diagnostic <br>gratuit.</strong>
-                <a href="#contact">Parcelles Assainies U20</a>
-              </div>
-              <a class="call-icon" href="tel:+221772947958" aria-label="Appeler OT404 au 77 294 79 58" title="Appeler OT404">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 3H5a2 2 0 0 0-2 2.3C4 14.1 10 20 18.7 21a2 2 0 0 0 2.3-2v-3.3l-5-2-2 2A15 15 0 0 1 8.3 10l2-2z"/></svg>
+              <a class="location" href="#contact">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
+                Parcelles Assainies U20, Dakar
               </a>
-            </div>
-
-            <div class="categories">
-              <a href="#service-mobile"><span>01</span>Téléphones</a>
-              <a href="#service-pc"><span>02</span>Ordinateurs</a>
-              <a href="#service-chip"><span>03</span>Microsoudure</a>
-              <a href="#projets"><span>04</span>Applications</a>
+              <h1 id="hero-title"><span>Réparation</span><br><span>électronique</span></h1>
+              <p>Téléphones, ordinateurs et microsoudure.<br>Diagnostic gratuit et garantie de 30 jours.</p>
+              <div class="hero-actions">
+                <a href="#devis" class="hero-quote">Demander un devis
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                </a>
+                <a href="#explorer" class="hero-3d">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10"/></svg>
+                  Explorer en 3D
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
-        <div class="brands wrap">
-          <b>Toutes les<br>marques</b>
-          <span class="apple"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Apple</title><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span>
-          <span class="samsung"><svg role="img" viewBox="0 9 24 6" xmlns="http://www.w3.org/2000/svg"><title>Samsung</title><path d="M19.8166 10.2808l.0459 2.6934h-.023l-.7793-2.6934h-1.2837v3.3925h.8481l-.0458-2.785h.023l.8366 2.785h1.2264v-3.3925zm-16.149 0l-.6418 3.427h.9284l.4699-3.1175h.0229l.4585 3.1174h.9169l-.6304-3.4269zm5.1805 0l-.424 2.6132h-.023l-.424-2.6132H6.5788l-.0688 3.427h.8596l.023-3.0832h.0114l.573 3.0831h.8711l.5731-3.083h.023l.0228 3.083h.8596l-.0802-3.4269zm-7.2664 2.4527c.0343.0802.0229.1949.0114.2522-.0229.1146-.1031.2292-.3324.2292-.2177 0-.3438-.126-.3438-.3095v-.3323H0v.2636c0 .7679.6074.9971 1.2493.9971.6189 0 1.1346-.2178 1.2149-.7794.0458-.298.0114-.4928 0-.5616-.1605-.722-1.467-.9283-1.5588-1.3295-.0114-.0688-.0114-.1375 0-.1834.023-.1146.1032-.2292.3095-.2292.2063 0 .321.126.321.3095v.2063h.8595v-.2407c0-.745-.6762-.8596-1.1576-.8596-.6074 0-1.1117.2063-1.2034.7564-.023.149-.0344.2866.0114.4585.1376.7106 1.364.9169 1.5358 1.3524m11.152 0c.0343.0803.0228.1834.0114.2522-.023.1146-.1032.2292-.3324.2292-.2178 0-.3438-.126-.3438-.3095v-.3323h-.917v.2636c0 .7564.596.9857 1.2379.9857.6189 0 1.1232-.2063 1.2034-.7794.0459-.298.0115-.4814 0-.5616-.1375-.7106-1.4327-.9284-1.5243-1.318-.0115-.0688-.0115-.1376 0-.1835.0229-.1146.1031-.2292.3094-.2292.1948 0 .321.126.321.3095v.2063h.848v-.2407c0-.745-.6647-.8596-1.146-.8596-.6075 0-1.1004.1948-1.192.7564-.023.149-.023.2866.0114.4585.1376.7106 1.341.9054 1.513 1.3524m2.8882.4585c.2407 0 .3094-.1605.3323-.2522.0115-.0343.0115-.0917.0115-.126v-2.533h.871v2.4642c0 .0688 0 .1948-.0114.2292-.0573.6419-.5616.8482-1.192.8482-.6303 0-1.1346-.2063-1.192-.8482 0-.0344-.0114-.1604-.0114-.2292v-2.4642h.871v2.533c0 .0458 0 .0916.0115.126 0 .0917.0688.2522.3095.2522m7.1518-.0344c.2522 0 .3324-.1605.3553-.2522.0115-.0343.0115-.0917.0115-.126v-.4929h-.3553v-.5043H24v.917c0 .0687 0 .1145-.0115.2292-.0573.6303-.596.8481-1.2034.8481-.6075 0-1.1461-.2178-1.2034-.8481-.0115-.1147-.0115-.1605-.0115-.2293v-1.444c0-.0574.0115-.172.0115-.2293.0802-.6419.596-.8482 1.2034-.8482s1.1347.2063 1.2034.8482c.0115.1031.0115.2292.0115.2292v.1146h-.8596v-.1948s0-.0803-.0115-.1261c-.0114-.0802-.0802-.2521-.3438-.2521-.2521 0-.321.1604-.3438.2521-.0115.0458-.0115.1032-.0115.1605v1.5702c0 .0458 0 .0916.0115.126 0 .0917.0917.2522.3323.2522"/></svg></span>
-          <span class="xiaomi"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Xiaomi</title><path d="M12 0C8.016 0 4.756.255 2.493 2.516.23 4.776 0 8.033 0 12.012c0 3.98.23 7.235 2.494 9.497C4.757 23.77 8.017 24 12 24c3.983 0 7.243-.23 9.506-2.491C23.77 19.247 24 15.99 24 12.012c0-3.984-.233-7.243-2.502-9.504C19.234.252 15.978 0 12 0zM4.906 7.405h5.624c1.47 0 3.007.068 3.764.827.746.746.827 2.233.83 3.676v4.54a.15.15 0 0 1-.152.147h-1.947a.15.15 0 0 1-.152-.148V11.83c-.002-.806-.048-1.634-.464-2.051-.358-.36-1.026-.441-1.72-.458H7.158a.15.15 0 0 0-.151.147v6.98a.15.15 0 0 1-.152.148H4.906a.15.15 0 0 1-.15-.148V7.554a.15.15 0 0 1 .15-.149zm12.131 0h1.949a.15.15 0 0 1 .15.15v8.892a.15.15 0 0 1-.15.148h-1.949a.15.15 0 0 1-.151-.148V7.554a.15.15 0 0 1 .151-.149zM8.92 10.948h2.046c.083 0 .15.066.15.147v5.352a.15.15 0 0 1-.15.148H8.92a.15.15 0 0 1-.152-.148v-5.352a.15.15 0 0 1 .152-.147Z"/></svg></span>
-          <span class="hp"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>HP</title><path d="M12.0069 24h-.3572l2.459-6.7453h3.3796c.5907 0 1.2364-.4533 1.4424-1.0166l2.6652-7.3085c.4396-1.1952-.2473-2.1706-1.525-2.1706h-4.6983l-3.929 10.798-2.2255 6.127C3.929 22.434 0 17.6806 0 12.007 0 6.498 3.7092 1.8546 8.7647.4396L6.4705 6.759 2.6514 17.2547h2.5415L8.4488 8.339h1.9095l-3.2558 8.9158H9.644l3.0223-8.3251c.4396-1.1952-.2473-2.1706-1.525-2.1706h-2.143l2.459-6.7453C11.636 0 11.8145 0 11.9931 0 18.6285 0 24 5.3715 24 12.007c.0137 6.6216-5.3578 11.993-11.9931 11.993zM19.2742 8.325h-1.9096l-2.6789 7.336h1.9096l2.6789-7.336z"/></svg></span>
-          <span class="huawei"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Huawei</title><path d="M3.67 6.14S1.82 7.91 1.72 9.78v.35c.08 1.51 1.22 2.4 1.22 2.4 1.83 1.79 6.26 4.04 7.3 4.55 0 0 .06.03.1-.01l.02-.04v-.04C7.52 10.8 3.67 6.14 3.67 6.14zM9.65 18.6c-.02-.08-.1-.08-.1-.08l-7.38.26c.8 1.43 2.15 2.53 3.56 2.2.96-.25 3.16-1.78 3.88-2.3.06-.05.04-.09.04-.09zm.08-.78C6.49 15.63.21 12.28.21 12.28c-.15.46-.2.9-.21 1.3v.07c0 1.07.4 1.82.4 1.82.8 1.69 2.34 2.2 2.34 2.2.7.3 1.4.31 1.4.31.12.02 4.4 0 5.54 0 .05 0 .08-.05.08-.05v-.06c0-.03-.03-.05-.03-.05zM9.06 3.19a3.42 3.42 0 00-2.57 3.15v.41c.03.6.16 1.05.16 1.05.66 2.9 3.86 7.65 4.55 8.65.05.05.1.03.1.03a.1.1 0 00.06-.1c1.06-10.6-1.11-13.42-1.11-13.42-.32.02-1.19.23-1.19.23zm8.299 2.27s-.49-1.8-2.44-2.28c0 0-.57-.14-1.17-.22 0 0-2.18 2.81-1.12 13.43.01.07.06.08.06.08.07.03.1-.03.1-.03.72-1.03 3.9-5.76 4.55-8.64 0 0 .36-1.4.02-2.34zm-2.92 13.07s-.07 0-.09.05c0 0-.01.07.03.1.7.51 2.85 2 3.88 2.3 0 0 .16.05.43.06h.14c.69-.02 1.9-.37 3-2.26l-7.4-.25zm7.83-8.41c.14-2.06-1.94-3.97-1.94-3.98 0 0-3.85 4.66-6.67 10.8 0 0-.03.08.02.13l.04.01h.06c1.06-.53 5.46-2.77 7.28-4.54 0 0 1.15-.93 1.21-2.42zm1.52 2.14s-6.28 3.37-9.52 5.55c0 0-.05.04-.03.11 0 0 .03.06.07.06 1.16 0 5.56 0 5.67-.02 0 0 .57-.02 1.27-.29 0 0 1.56-.5 2.37-2.27 0 0 .73-1.45.17-3.14z"/></svg></span>
-        </div>
-      </div>
-
-      <!-- L'ATELIER -->
-      <section id="atelier" class="section">
-        <div class="editorial wrap" id="expertise">
-          <div>
-            <span class="label">L’atelier OT404</span>
-            <h2>Réparer<br>jusqu’au dernier<br>composant<em>.</em></h2>
-          </div>
-          <div>
-            <p>Je diagnostique la panne et vous explique la réparation avant toute intervention.</p>
-            <a class="pill" href="#explorer">Explorer en 3D <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-          </div>
-        </div>
-
-        <div class="gallery wrap">
-          <button type="button" data-open-explorer="exploded">
-            <img fetchpriority="low" src="assets/products/web/iphone-pro-black-warm.jpg" alt="Smartphone vu de dos">
-            <span>Explorer le téléphone 3D <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
-          </button>
-          <button type="button" data-dialog="demo">
-            <img fetchpriority="low" src="assets/technicien-ot404.jpg" alt="Technicien à son poste de travail">
-            <span>Voir l’intervention <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
-          </button>
-          <button type="button" data-dialog="micro">
-            <img fetchpriority="low" src="assets/circuit-board-ot404.jpg" alt="Détail d’une carte électronique">
-            <span>La microsoudure <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
-          </button>
-        </div>
-
-        <dialog id="demo" aria-label="Vidéo de l’atelier">
-          <button class="close" aria-label="Fermer">×</button>
-          <video controls playsinline preload="none" src="assets/microsoudure-atelier-ot404.mp4" id="atelier-video" aria-label="Démonstration de microsoudure en atelier" poster="assets/poster-microsoudure.jpg"></video>
-        </dialog>
-
-        <dialog id="micro" aria-label="La microsoudure">
-          <button class="close" aria-label="Fermer">×</button>
-          <h3>La microsoudure</h3>
-          <p>Une seule piste coupée peut empêcher votre appareil de démarrer. Au microscope, je repère la zone endommagée pour réparer le circuit sans remplacer toute la carte, quand c’est possible.</p>
-          <a href="#devis" class="pill" data-pick="chip">Décrire la panne <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-        </dialog>
-      </section>
-
-      <!-- GARANTIES -->
-      <div class="benefits">
-        <div class="wrap">
-          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4q0-1 1-1h4m8 0h4q1 0 1 1v4M3 16v4q0 1 1 1h4m8 0h4q1 0 1-1v-4M2 12h5l2-4 4 8 2-4h7"/></svg><div><b>Diagnostic gratuit</b><span>Devis clair avant travaux</span></div></div>
-          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2"/></svg><div><b>24 à 48 h</b><span>Pour la plupart des pannes</span></div></div>
-          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5zM8.5 12l2.3 2.3 4.8-5"/></svg><div><b>Garantie 30 jours</b><span>Pièces et main-d’œuvre</span></div></div>
-          <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg><div><b>Parcelles Assainies U20</b><span class="status">Voir les horaires</span></div></a>
+        <div class="brands wrap" aria-label="Toutes marques">
+          <b>Toutes marques</b>
+          <span class="apple" role="img" aria-label="Apple"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Apple</title><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span>
+          <span class="samsung" role="img" aria-label="Samsung"><svg role="img" viewBox="0 9 24 6" xmlns="http://www.w3.org/2000/svg"><title>Samsung</title><path d="M19.8166 10.2808l.0459 2.6934h-.023l-.7793-2.6934h-1.2837v3.3925h.8481l-.0458-2.785h.023l.8366 2.785h1.2264v-3.3925zm-16.149 0l-.6418 3.427h.9284l.4699-3.1175h.0229l.4585 3.1174h.9169l-.6304-3.4269zm5.1805 0l-.424 2.6132h-.023l-.424-2.6132H6.5788l-.0688 3.427h.8596l.023-3.0832h.0114l.573 3.0831h.8711l.5731-3.083h.023l.0228 3.083h.8596l-.0802-3.4269zm-7.2664 2.4527c.0343.0802.0229.1949.0114.2522-.0229.1146-.1031.2292-.3324.2292-.2177 0-.3438-.126-.3438-.3095v-.3323H0v.2636c0 .7679.6074.9971 1.2493.9971.6189 0 1.1346-.2178 1.2149-.7794.0458-.298.0114-.4928 0-.5616-.1605-.722-1.467-.9283-1.5588-1.3295-.0114-.0688-.0114-.1375 0-.1834.023-.1146.1032-.2292.3095-.2292.2063 0 .321.126.321.3095v.2063h.8595v-.2407c0-.745-.6762-.8596-1.1576-.8596-.6074 0-1.1117.2063-1.2034.7564-.023.149-.0344.2866.0114.4585.1376.7106 1.364.9169 1.5358 1.3524m11.152 0c.0343.0803.0228.1834.0114.2522-.023.1146-.1032.2292-.3324.2292-.2178 0-.3438-.126-.3438-.3095v-.3323h-.917v.2636c0 .7564.596.9857 1.2379.9857.6189 0 1.1232-.2063 1.2034-.7794.0459-.298.0115-.4814 0-.5616-.1375-.7106-1.4327-.9284-1.5243-1.318-.0115-.0688-.0115-.1376 0-.1835.0229-.1146.1031-.2292.3094-.2292.1948 0 .321.126.321.3095v.2063h.848v-.2407c0-.745-.6647-.8596-1.146-.8596-.6075 0-1.1004.1948-1.192.7564-.023.149-.023.2866.0114.4585.1376.7106 1.341.9054 1.513 1.3524m2.8882.4585c.2407 0 .3094-.1605.3323-.2522.0115-.0343.0115-.0917.0115-.126v-2.533h.871v2.4642c0 .0688 0 .1948-.0114.2292-.0573.6419-.5616.8482-1.192.8482-.6303 0-1.1346-.2063-1.192-.8482 0-.0344-.0114-.1604-.0114-.2292v-2.4642h.871v2.533c0 .0458 0 .0916.0115.126 0 .0917.0688.2522.3095.2522m7.1518-.0344c.2522 0 .3324-.1605.3553-.2522.0115-.0343.0115-.0917.0115-.126v-.4929h-.3553v-.5043H24v.917c0 .0687 0 .1145-.0115.2292-.0573.6303-.596.8481-1.2034.8481-.6075 0-1.1461-.2178-1.2034-.8481-.0115-.1147-.0115-.1605-.0115-.2293v-1.444c0-.0574.0115-.172.0115-.2293.0802-.6419.596-.8482 1.2034-.8482s1.1347.2063 1.2034.8482c.0115.1031.0115.2292.0115.2292v.1146h-.8596v-.1948s0-.0803-.0115-.1261c-.0114-.0802-.0802-.2521-.3438-.2521-.2521 0-.321.1604-.3438.2521-.0115.0458-.0115.1032-.0115.1605v1.5702c0 .0458 0 .0916.0115.126 0 .0917.0917.2522.3323.2522"/></svg></span>
+          <span class="xiaomi" role="img" aria-label="Xiaomi"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Xiaomi</title><path d="M12 0C8.016 0 4.756.255 2.493 2.516.23 4.776 0 8.033 0 12.012c0 3.98.23 7.235 2.494 9.497C4.757 23.77 8.017 24 12 24c3.983 0 7.243-.23 9.506-2.491C23.77 19.247 24 15.99 24 12.012c0-3.984-.233-7.243-2.502-9.504C19.234.252 15.978 0 12 0zM4.906 7.405h5.624c1.47 0 3.007.068 3.764.827.746.746.827 2.233.83 3.676v4.54a.15.15 0 0 1-.152.147h-1.947a.15.15 0 0 1-.152-.148V11.83c-.002-.806-.048-1.634-.464-2.051-.358-.36-1.026-.441-1.72-.458H7.158a.15.15 0 0 0-.151.147v6.98a.15.15 0 0 1-.152.148H4.906a.15.15 0 0 1-.15-.148V7.554a.15.15 0 0 1 .15-.149zm12.131 0h1.949a.15.15 0 0 1 .15.15v8.892a.15.15 0 0 1-.15.148h-1.949a.15.15 0 0 1-.151-.148V7.554a.15.15 0 0 1 .151-.149zM8.92 10.948h2.046c.083 0 .15.066.15.147v5.352a.15.15 0 0 1-.15.148H8.92a.15.15 0 0 1-.152-.148v-5.352a.15.15 0 0 1 .152-.147Z"/></svg></span>
+          <span class="hp" role="img" aria-label="HP"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>HP</title><path d="M12.0069 24h-.3572l2.459-6.7453h3.3796c.5907 0 1.2364-.4533 1.4424-1.0166l2.6652-7.3085c.4396-1.1952-.2473-2.1706-1.525-2.1706h-4.6983l-3.929 10.798-2.2255 6.127C3.929 22.434 0 17.6806 0 12.007 0 6.498 3.7092 1.8546 8.7647.4396L6.4705 6.759 2.6514 17.2547h2.5415L8.4488 8.339h1.9095l-3.2558 8.9158H9.644l3.0223-8.3251c.4396-1.1952-.2473-2.1706-1.525-2.1706h-2.143l2.459-6.7453C11.636 0 11.8145 0 11.9931 0 18.6285 0 24 5.3715 24 12.007c.0137 6.6216-5.3578 11.993-11.9931 11.993zM19.2742 8.325h-1.9096l-2.6789 7.336h1.9096l2.6789-7.336z"/></svg></span>
+          <span class="huawei" role="img" aria-label="Huawei"><svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Huawei</title><path d="M3.67 6.14S1.82 7.91 1.72 9.78v.35c.08 1.51 1.22 2.4 1.22 2.4 1.83 1.79 6.26 4.04 7.3 4.55 0 0 .06.03.1-.01l.02-.04v-.04C7.52 10.8 3.67 6.14 3.67 6.14zM9.65 18.6c-.02-.08-.1-.08-.1-.08l-7.38.26c.8 1.43 2.15 2.53 3.56 2.2.96-.25 3.16-1.78 3.88-2.3.06-.05.04-.09.04-.09zm.08-.78C6.49 15.63.21 12.28.21 12.28c-.15.46-.2.9-.21 1.3v.07c0 1.07.4 1.82.4 1.82.8 1.69 2.34 2.2 2.34 2.2.7.3 1.4.31 1.4.31.12.02 4.4 0 5.54 0 .05 0 .08-.05.08-.05v-.06c0-.03-.03-.05-.03-.05zM9.06 3.19a3.42 3.42 0 00-2.57 3.15v.41c.03.6.16 1.05.16 1.05.66 2.9 3.86 7.65 4.55 8.65.05.05.1.03.1.03a.1.1 0 00.06-.1c1.06-10.6-1.11-13.42-1.11-13.42-.32.02-1.19.23-1.19.23zm8.299 2.27s-.49-1.8-2.44-2.28c0 0-.57-.14-1.17-.22 0 0-2.18 2.81-1.12 13.43.01.07.06.08.06.08.07.03.1-.03.1-.03.72-1.03 3.9-5.76 4.55-8.64 0 0 .36-1.4.02-2.34zm-2.92 13.07s-.07 0-.09.05c0 0-.01.07.03.1.7.51 2.85 2 3.88 2.3 0 0 .16.05.43.06h.14c.69-.02 1.9-.37 3-2.26l-7.4-.25zm7.83-8.41c.14-2.06-1.94-3.97-1.94-3.98 0 0-3.85 4.66-6.67 10.8 0 0-.03.08.02.13l.04.01h.06c1.06-.53 5.46-2.77 7.28-4.54 0 0 1.15-.93 1.21-2.42zm1.52 2.14s-6.28 3.37-9.52 5.55c0 0-.05.04-.03.11 0 0 .03.06.07.06 1.16 0 5.56 0 5.67-.02 0 0 .57-.02 1.27-.29 0 0 1.56-.5 2.37-2.27 0 0 .73-1.45.17-3.14z"/></svg></span>
         </div>
       </div>
 
@@ -339,34 +286,52 @@
         <div class="wrap">
           <div class="section-head">
             <div>
-              <span class="label">Visualisation 3D réaliste</span>
-              <h2 id="explorer-title">Explorer le téléphone<em>.</em></h2>
+              <h2 id="explorer-title">Explorer en 3D</h2>
             </div>
-            <p>Un vrai smartphone démontable en 3D avec ses composants internes détaillés. Faites-le pivoter, lancez le démontage ou cliquez n’importe quelle pièce pour lire sa définition, l’isoler et voir ses pannes courantes.</p>
+            <p>Faites pivoter l’appareil et sélectionnez une pièce pour découvrir son rôle et les pannes fréquentes.</p>
           </div>
-
+          <div class="device-picker" role="group" aria-label="Appareil à explorer">
+            <button type="button" data-device="phone" aria-pressed="true">
+              <img loading="lazy" width="256" height="168" src="assets/atelier/phone-small.webp" alt="">
+              <span>iPhone 12</span>
+            </button>
+            <button type="button" data-device="laptop" aria-pressed="false">
+              <img loading="lazy" width="256" height="168" src="assets/atelier/laptop-small.webp" alt="">
+              <span>Ordinateur</span>
+            </button>
+            <button type="button" data-device="console" aria-pressed="false">
+              <img loading="lazy" width="256" height="168" src="assets/atelier/console-small.webp" alt="">
+              <span>Console</span>
+            </button>
+            <button type="button" data-device="headphones" aria-pressed="false">
+              <img loading="lazy" width="256" height="168" src="assets/atelier/headphones-small.webp" alt="">
+              <span>Casque</span>
+            </button>
+          </div>
           <div class="explorer-shell">
             <div class="stage-3d">
               <div class="stage-top">
                 <div class="stage-top-left">
-                  <span class="engine-badge">iPhone 12 · 3D démontable</span>
+                  <span class="engine-badge" aria-live="polite">iPhone 12</span>
                   <button type="button" id="restore-parts-btn" class="restore-btn" hidden>Tout réafficher</button>
                 </div>
                 <div class="mode-switch" role="group" aria-label="Mode d’affichage 3D">
-                  <button type="button" data-mode="assembled" class="active" aria-pressed="true">Assemblé</button>
-                  <button type="button" data-mode="exploded" aria-pressed="false">Éclaté</button>
+                  <button type="button" data-mode="assembled" aria-pressed="false">Assemblé</button>
+                  <button type="button" data-mode="exploded" class="active" aria-pressed="true">Éclaté</button>
                   <button type="button" data-mode="xray" aria-pressed="false">Rayons X</button>
                 </div>
               </div>
 
               <div class="sf-viewport">
-                <iframe
+                <img id="device-still" loading="lazy" src="assets/atelier/phone-1.webp" alt="iPhone 12 en vue éclatée">
+                <canvas id="device-canvas" tabindex="0" role="img" aria-label="Modèle interactif. Flèches pour tourner, touches plus et moins pour zoomer." hidden></canvas>
+                <iframe hidden
                   id="phone-frame"
                   title="Modèle 3D interactif d’un smartphone démontable"
                   allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
                 ></iframe>
                 <div id="phone-tooltip" class="canvas-tip" hidden></div>
-                <div id="phone-status" class="canvas-status">Chargement du téléphone 3D réaliste…</div>
+                <div id="phone-status" class="canvas-status" role="status">Chargement de la 3D…</div>
               </div>
 
               <div class="stage-bottom">
@@ -377,28 +342,31 @@
                 </button>
 
                 <label class="explode-control">
-                  <span>Ouverture</span>
-                  <input id="explode-slider" type="range" min="0" max="100" value="0" aria-label="Niveau de démontage du téléphone">
-                  <output id="explode-val" for="explode-slider">0%</output>
+                  <span>Démontage</span>
+                  <input id="explode-slider" type="range" min="0" max="100" value="100" aria-label="Niveau de démontage">
+                  <output id="explode-val" for="explode-slider">100%</output>
                 </label>
 
                 <div class="stage-tools" role="group" aria-label="Contrôles caméra">
                   <button type="button" data-action="zoom-in" aria-label="Zoom avant" title="Zoom +"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
                   <button type="button" data-action="zoom-out" aria-label="Zoom arrière" title="Zoom −"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-                  <button type="button" data-action="flip" aria-label="Retourner le téléphone" title="Face / Dos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg></button>
+                  <button type="button" data-action="flip" aria-label="Retourner l’appareil" title="Face / Dos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg></button>
                   <button type="button" data-action="reset" aria-label="Réinitialiser la vue" title="Réinitialiser (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5"/></svg></button>
                   <button type="button" data-action="fullscreen" aria-label="Plein écran" aria-pressed="false" title="Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
                 </div>
               </div>
-              <p class="stage-hint">Glisser pour tourner · Molette ou pincer pour zoomer · Cliquer une pièce · <span class="stage-credit">Modèle 3D <a href="https://sketchfab.com/3d-models/iphone-12-teardown-708eaa5d195544918e5f70b69eedcdfa" target="_blank" rel="noopener">iPhone 12 Teardown</a> par Peter_D (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>)</span></p>
+              <div class="stage-hint">
+                <span id="device-help">Glissez pour tourner · Pincez ou utilisez les boutons pour zoomer</span>
+                <button type="button" id="phone-hd" aria-pressed="false">Modèle détaillé sur Sketchfab</button>
+                <span class="stage-credit" hidden>Modèle 3D <a href="https://sketchfab.com/3d-models/iphone-12-teardown-708eaa5d195544918e5f70b69eedcdfa" target="_blank" rel="noopener">iPhone 12 Teardown</a> par Peter_D (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>)</span>
+              </div>
             </div>
-
-            <aside class="inspector" aria-live="polite">
+            <aside class="inspector" aria-label="Composants">
               <div class="chips-wrap">
-                <span class="chips-label">Composants cliquables</span>
+                <div class="chips-label"><h3>Pièces détachables</h3><span id="part-count"></span></div>
                 <div id="part-chips" class="part-chips"></div>
               </div>
-              <div id="part-detail" class="part-detail"></div>
+              <div id="part-detail" class="part-detail" hidden></div>
             </aside>
           </div>
         </div>
@@ -407,9 +375,9 @@
       <!-- SERVICES -->
       <section class="wrap split section" id="services">
         <div id="tarifs">
-          <span class="label">Nos services</span>
-          <h2>Que faut‑il <br>réparer<em>&nbsp;?</em></h2>
-          <p>Sélectionnez un domaine pour voir les pannes courantes et la façon dont je les vérifie en atelier.</p>
+          <h2>Réparations</h2>
+          <p>Le diagnostic est gratuit. Je vous propose un devis avant d’intervenir. La plupart des réparations prennent 24 à 48 h.</p>
+          <p>La garantie de 30 jours couvre les pièces et la main-d’œuvre.</p>
         </div>
         <div class="list repairs">
           <details name="service" id="service-mobile">
@@ -443,15 +411,49 @@
         </div>
       </section>
 
+      <!-- L'ATELIER -->
+      <section id="atelier" class="section">
+        <div class="editorial wrap" id="expertise">
+          <div>
+            <span class="label">L’atelier</span>
+            <h2>Réparer jusqu’au dernier composant</h2>
+          </div>
+          <div>
+            <p>Je diagnostique la panne et vous explique la réparation avant toute intervention.</p>
+          </div>
+        </div>
+
+        <div class="gallery wrap">
+          <button type="button" data-dialog="demo">
+            <img loading="lazy" fetchpriority="low" src="assets/technicien-ot404.jpg" alt="Technicien à son poste de travail">
+            <span>Voir l’intervention <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+          </button>
+          <button type="button" data-dialog="micro">
+            <img loading="lazy" fetchpriority="low" src="assets/circuit-board-ot404.jpg" alt="Détail d’une carte électronique">
+            <span>La microsoudure <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+          </button>
+        </div>
+
+        <dialog id="demo" aria-label="Vidéo de l’atelier">
+          <button class="close" aria-label="Fermer">×</button>
+          <video controls playsinline preload="none" src="assets/microsoudure-atelier-ot404.mp4" id="atelier-video" aria-label="Démonstration de microsoudure en atelier" poster="assets/poster-microsoudure.jpg"></video>
+        </dialog>
+
+        <dialog id="micro" aria-label="La microsoudure">
+          <button class="close" aria-label="Fermer">×</button>
+          <h3>La microsoudure</h3>
+          <p>Une seule piste coupée peut empêcher votre appareil de démarrer. Au microscope, je repère la zone endommagée pour réparer le circuit sans remplacer toute la carte, quand c’est possible.</p>
+          <a href="#devis" class="pill" data-pick="chip">Décrire la panne <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        </dialog>
+      </section>
+
       <!-- PROJETS LIVRÉS -->
       <section class="section projects-band" id="projets" aria-labelledby="projets-title">
         <div class="wrap">
           <div class="section-head">
             <div>
-              <span class="label">Applications &amp; web</span>
-              <h2 id="projets-title">Projets livrés<em>.</em></h2>
+              <h2 id="projets-title">Applications et sites web</h2>
             </div>
-            <p>Au-delà de la réparation matérielle, je conçois et déploie des applications mobiles, TV et web utilisées au quotidien.</p>
           </div>
 
           <ol class="project-list">
@@ -460,10 +462,10 @@
                 <span class="proj-idx">01</span>
                 <div class="proj-main">
                   <strong>Control</strong>
-                  <p>Pilotage d’ordinateur et d’agents IA depuis le téléphone : pavé tactile animé, clavier et écran en direct.</p>
+                  <p>Pilotez votre ordinateur et vos agents IA depuis votre téléphone.</p>
                 </div>
                 <span class="proj-tag">Android, iPhone, PC</span>
-                <span class="proj-link">Visiter <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+                <span class="proj-link"><span>Visiter</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
               </a>
             </li>
             <li>
@@ -471,10 +473,10 @@
                 <span class="proj-idx">02</span>
                 <div class="proj-main">
                   <strong>SETANE</strong>
-                  <p>Application de streaming et TV pensée pour le tactile et la télécommande, avec lecteur interactif et accès rapide.</p>
+                  <p>Streaming et télévision sur mobile et Android TV.</p>
                 </div>
                 <span class="proj-tag">Android &amp; Android TV</span>
-                <span class="proj-link">Visiter <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+                <span class="proj-link"><span>Visiter</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
               </a>
             </li>
             <li>
@@ -482,10 +484,10 @@
                 <span class="proj-idx">03</span>
                 <div class="proj-main">
                   <strong>Facture Zen</strong>
-                  <p>Facturation, encaissement et relances clients avec tickets animés, code-barres et partage PDF direct.</p>
+                  <p>Factures, encaissements et relances clients avec partage PDF.</p>
                 </div>
                 <span class="proj-tag">Web &amp; Android</span>
-                <span class="proj-link">Visiter <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+                <span class="proj-link"><span>Visiter</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
               </a>
             </li>
             <li>
@@ -493,10 +495,10 @@
                 <span class="proj-idx">04</span>
                 <div class="proj-main">
                   <strong>Darou Rahmane Chicken</strong>
-                  <p>Vitrine e-commerce et application mobile de commande express à Dakar, suivi des livraisons et facturation PDF.</p>
+                  <p>Commandes en ligne et suivi des livraisons à Dakar.</p>
                 </div>
                 <span class="proj-tag">Site &amp; App mobile</span>
-                <span class="proj-link">Visiter <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+                <span class="proj-link"><span>Visiter</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
               </a>
             </li>
             <li>
@@ -504,10 +506,9 @@
                 <span class="proj-idx">05</span>
                 <div class="proj-main">
                   <strong>Kya Madd</strong>
-                  <p>Application Android sur mesure dédiée à la gestion des ventes, factures animées et suivi client.</p>
+                  <p>Gestion des ventes, facturation et suivi des clients.</p>
                 </div>
                 <span class="proj-tag">Android sur mesure</span>
-                <span class="proj-link muted">Livré</span>
               </div>
             </li>
           </ol>
@@ -518,8 +519,7 @@
       <section class="section wrap" id="temoignages">
         <div class="row">
           <div>
-            <span class="label">Retours</span>
-            <h2>Avis clients<em>.</em></h2>
+            <h2>Avis clients</h2>
           </div>
           <a class="line" href="https://wa.me/221772947958?text=Bonjour%20OT404%20COMP.%2C%20je%20souhaite%20partager%20mon%20avis">Laisser un avis <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </div>
@@ -543,18 +543,17 @@
       <section id="devis" class="surface-band">
         <div class="wrap split section">
           <div>
-            <span class="label">Demande de devis</span>
-            <h2>Quelle est <br>la panne<em>&nbsp;?</em></h2>
-            <p>Précisez le modèle et les symptômes. Vous pourrez relire le message dans WhatsApp avant de l’envoyer.</p>
+            <h2>Demander un devis</h2>
+            <p>Décrivez la panne. Vous pourrez relire votre message sur WhatsApp avant de l’envoyer.</p>
             <a class="line" href="tel:+221772947958"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 3H5a2 2 0 0 0-2 2.3C4 14.1 10 20 18.7 21a2 2 0 0 0 2.3-2v-3.3l-5-2-2 2A15 15 0 0 1 8.3 10l2-2z"/></svg> 77 294 79 58</a>
           </div>
           <form id="repairForm" action="https://wa.me/221772947958" method="get">
             <div class="fields">
-              <label>Appareil ou service<select id="type"><option value="mobile">Téléphone</option><option value="tablet">Tablette</option><option value="chip">Microsoudure</option><option value="pc">Ordinateur</option><option value="other">Autre appareil</option></select></label>
+              <label>Appareil ou service<select id="type"><option value="mobile">Téléphone</option><option value="tablet">Tablette</option><option value="chip">Microsoudure</option><option value="pc">Ordinateur</option><option value="console">Console portable</option><option value="headphones">Casque audio</option><option value="other">Autre appareil</option></select></label>
               <label>Demande<select id="priority"><option>Devis</option><option>Réparation</option><option>Urgence</option></select></label>
             </div>
             <label>Marque et modèle (facultatif)<input type="text" id="model" placeholder="Ex. Samsung Galaxy A55" maxlength="100"></label>
-            <label>Description de la panne<textarea id="problemText" name="text" rows="3" placeholder="Ex. Mon téléphone ne charge plus depuis hier…" maxlength="1500" required></textarea></label>
+            <label>Description de la panne<textarea id="problemText" name="text" rows="3" placeholder="Ex. La batterie se décharge en moins d’une heure…" maxlength="1500" required></textarea></label>
             <div id="upload" hidden>
               <label class="attach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20 12-8.5 8.5a6 6 0 0 1-8.5-8.4l9-9a4 4 0 1 1 5.7 5.6l-9 9a2 2 0 0 1-2.8-2.8l8.2-8.2"/></svg> Ajouter des photos ou vidéos<input id="files" type="file" accept="image/*,video/*" multiple></label>
               <ul id="filesView"></ul><small id="hint" role="status"></small>
@@ -568,8 +567,7 @@
       <!-- FAQ -->
       <section class="section wrap split" id="faq">
         <div>
-          <span class="label">FAQ</span>
-          <h2>Questions <br>fréquentes<em>.</em></h2>
+          <h2>Questions fréquentes</h2>
         </div>
         <div class="list">
           <details><summary>Comment se passe le diagnostic ?<i></i></summary><p>Le diagnostic est gratuit. Je vérifie les symptômes, identifie la cause et vous explique les options. Je commence la réparation avec votre accord.</p></details>
@@ -585,8 +583,7 @@
       <section id="contact" class="surface-band">
         <div class="wrap split section">
           <div>
-            <span class="label">Contact</span>
-            <h2>Passer à <br>l’atelier<em>.</em></h2>
+            <h2>Contact</h2>
             <p>Parcelles Assainies U20, Dakar, Sénégal</p>
             <a class="line" href="https://www.google.com/maps/search/?api=1&amp;query=Parcelles+Assainies+U20+Dakar+S%C3%A9n%C3%A9gal" target="_blank" rel="noopener">Ouvrir dans Google Maps <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
             <details id="map"><summary>Afficher la carte</summary><iframe title="Plan des Parcelles Assainies U20" data-src="https://www.google.com/maps?q=Parcelles+Assainies+U20,+Dakar,+S%C3%A9n%C3%A9gal&amp;output=embed" loading="lazy"></iframe></details>
