@@ -14,8 +14,8 @@
     <link rel="canonical" href="https://ot404.com/" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=14" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=14" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=16" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=16" />
     <meta name="theme-color" content="#0c0c0e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -219,11 +219,12 @@
 
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ot404-trap.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/dm-sans-latin.woff2" crossorigin>
-    <link rel="preload" as="image" href="assets/portrait.webp?v=15">
-    <link rel="manifest" href="manifest.webmanifest?v=15">
-    <link rel="stylesheet" href="styles.css?v=15">
-    <script defer src="script.js?v=15"></script>
-    <script defer src="assets/phone3d.js?v=15"></script>
+    <link rel="preload" as="image" href="assets/portrait.webp?v=16">
+    <link rel="manifest" href="manifest.webmanifest?v=16">
+    <link rel="stylesheet" href="styles.css?v=16">
+    <script defer src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
+    <script defer src="script.js?v=16"></script>
+    <script defer src="assets/phone3d.js?v=16"></script>
   </head>
   <body id="accueil">
     <a href="#contenu" class="skip">Aller au contenu</a>
@@ -246,7 +247,7 @@
               <button id="toggle" aria-controls="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
             </header>
 
-            <img class="portrait" src="assets/portrait.webp?v=15" width="1200" height="1600" alt="" aria-hidden="true" fetchpriority="high" decoding="sync">
+            <img class="portrait" src="assets/portrait.webp?v=16" width="1200" height="1600" alt="" aria-hidden="true" fetchpriority="high" decoding="sync">
 
             <div class="intro">
               <p>Chez OTcomp</p>
@@ -333,21 +334,24 @@
         </div>
       </div>
 
-      <!-- EXPLORATEUR 3D RUST / WEBASSEMBLY -->
+      <!-- EXPLORATEUR 3D INTERACTIF -->
       <section id="explorer" class="section explorer-band" aria-labelledby="explorer-title">
         <div class="wrap">
           <div class="section-head">
             <div>
-              <span class="label">Visualisation 3D interactive</span>
+              <span class="label">Visualisation 3D réaliste</span>
               <h2 id="explorer-title">Explorer le téléphone<em>.</em></h2>
             </div>
-            <p>Un smartphone modélisé en 3D et piloté par un moteur Rust (WebAssembly). Faites-le pivoter, ouvrez la vue éclatée et cliquez n’importe quel composant pour lire sa définition et ses pannes courantes.</p>
+            <p>Un vrai smartphone démontable en 3D avec ses composants internes détaillés. Faites-le pivoter, lancez le démontage ou cliquez n’importe quelle pièce pour lire sa définition, l’isoler et voir ses pannes courantes.</p>
           </div>
 
           <div class="explorer-shell">
             <div class="stage-3d">
               <div class="stage-top">
-                <span class="engine-badge">Moteur Rust 3D</span>
+                <div class="stage-top-left">
+                  <span class="engine-badge">iPhone 12 · 3D démontable</span>
+                  <button type="button" id="restore-parts-btn" class="restore-btn" hidden>Tout réafficher</button>
+                </div>
                 <div class="mode-switch" role="group" aria-label="Mode d’affichage 3D">
                   <button type="button" data-mode="assembled" class="active" aria-pressed="true">Assemblé</button>
                   <button type="button" data-mode="exploded" aria-pressed="false">Éclaté</button>
@@ -355,14 +359,26 @@
                 </div>
               </div>
 
-              <canvas id="phone-canvas" tabindex="0" aria-label="Modèle 3D interactif d’un smartphone : glissez pour tourner, molette pour zoomer, cliquez un composant pour afficher sa fiche"></canvas>
-              <div id="phone-tooltip" class="canvas-tip" hidden></div>
-              <div id="phone-status" class="canvas-status">Chargement du moteur 3D Rust…</div>
+              <div class="sf-viewport">
+                <iframe
+                  id="phone-frame"
+                  title="Modèle 3D interactif d’un smartphone démontable"
+                  allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
+                ></iframe>
+                <div id="phone-tooltip" class="canvas-tip" hidden></div>
+                <div id="phone-status" class="canvas-status">Chargement du téléphone 3D réaliste…</div>
+              </div>
 
               <div class="stage-bottom">
+                <button type="button" id="play-teardown-btn" class="play-btn" data-action="play" aria-label="Lancer l’animation de démontage" aria-pressed="false" title="Animer le démontage">
+                  <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+                  <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" fill="currentColor" stroke="none"/></svg>
+                  <span>Démonter</span>
+                </button>
+
                 <label class="explode-control">
-                  <span>Démontage</span>
-                  <input id="explode-slider" type="range" min="0" max="100" value="0" aria-label="Niveau d’éclatement du téléphone">
+                  <span>Ouverture</span>
+                  <input id="explode-slider" type="range" min="0" max="100" value="0" aria-label="Niveau de démontage du téléphone">
                   <output id="explode-val" for="explode-slider">0%</output>
                 </label>
 
@@ -374,7 +390,7 @@
                   <button type="button" data-action="fullscreen" aria-label="Plein écran" aria-pressed="false" title="Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
                 </div>
               </div>
-              <p class="stage-hint">Glisser pour tourner · Molette ou pincer pour zoomer · Cliquer une pièce</p>
+              <p class="stage-hint">Glisser pour tourner · Molette ou pincer pour zoomer · Cliquer une pièce · <span class="stage-credit">Modèle 3D <a href="https://sketchfab.com/3d-models/iphone-12-teardown-708eaa5d195544918e5f70b69eedcdfa" target="_blank" rel="noopener">iPhone 12 Teardown</a> par Peter_D (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>)</span></p>
             </div>
 
             <aside class="inspector" aria-live="polite">

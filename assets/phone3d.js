@@ -1,6 +1,10 @@
 'use strict';
 
 (function () {
+  const MODEL_UID = '708eaa5d195544918e5f70b69eedcdfa';
+  const MAX_ANIM_TIME = 43.5;
+  const MIN_ANIM_TIME = 0.02;
+
   const PARTS = [
     {
       id: 0,
@@ -8,32 +12,36 @@
       name: 'Écran OLED & vitre tactile',
       category: 'Affichage',
       pick: 'mobile',
+      nodes: ['front_panel', 'glue_sticker', 'front_panel_screw01', 'front_panel_screw02', 'front_panel_screw03', 'front_panel_screw04'],
+      explodeAt: 22,
       definition:
-        'Dalle OLED haute précision qui affiche l’image et capte chaque geste. Elle est reliée à la carte mère par deux nappes souples protégées au dos par un film dissipateur en cuivre.',
+        'Dalle OLED Super Retina qui affiche l’image et capte chaque geste tactile. Elle se connecte à la carte mère par deux nappes souples scellées par un joint d’étanchéité.',
       faults: [
         'Vitre fissurée ou brisée après une chute',
-        'Écran totalement noir alors que le téléphone vibre ou sonne',
+        'Écran noir alors que le téléphone vibre ou sonne',
         'Lignes vertes, roses ou taches noires qui s’étendent',
         'Tactile figé ou appuis fantômes (ghost touch)'
       ],
       repair:
-        'Contrôle du connecteur d’écran et remplacement par une dalle calibrée, avec récupération de l’affichage fidèle et étanchéité refaite.'
+        'Contrôle des connecteurs sur carte mère et remplacement par une dalle calibrée, avec récupération de l’affichage fidèle et nouveau joint d’étanchéité.'
     },
     {
       id: 1,
       short: 'Caméra & Face ID',
-      name: 'Caméra frontale & Face ID',
+      name: 'Caméra frontale & bloc Face ID',
       category: 'Optique',
       pick: 'mobile',
+      nodes: ['front_cam', 'front_cam_bracket', 'front_sensor'],
+      explodeAt: 62,
       definition:
-        'Bloc optique frontal regroupant la caméra selfie, la caméra infrarouge, le projecteur de points et le capteur de proximité qui éteint l’écran pendant un appel.',
+        'Module optique frontal regroupant la caméra selfie, la caméra infrarouge, le projecteur de points Face ID et le capteur de proximité qui éteint l’écran en appel.',
       faults: [
-        'Face ID ou reconnaissance faciale indisponible après chute ou eau',
-        'Caméra avant floue, noire ou qui plante à l’ouverture',
+        'Face ID indisponible après chute ou oxydation',
+        'Caméra selfie floue, noire ou qui plante à l’ouverture',
         'L’écran reste allumé contre l’oreille pendant les appels'
       ],
       repair:
-        'Diagnostic au microscope, nettoyage d’oxydation et micro-réparation de nappe pour préserver les fonctions biométriques quand c’est possible.'
+        'Diagnostic au microscope, désoxydation et micro-réparation de nappe afin de préserver les fonctions biométriques d’origine.'
     },
     {
       id: 2,
@@ -41,31 +49,45 @@
       name: 'Écouteur interne (haut-parleur d’appel)',
       category: 'Audio',
       pick: 'mobile',
+      nodes: ['earspeaker'],
+      explodeAt: 35,
       definition:
-        'Petit haut-parleur logé en haut du châssis qui diffuse la voix de votre correspondant à l’oreille et assure la deuxième voie stéréo.',
+        'Haut-parleur supérieur fixé derrière l’écran qui diffuse la voix de votre correspondant à l’oreille et assure la voie stéréo haute.',
       faults: [
         'Voix de l’interlocuteur très faible ou étouffée',
-        'Grésillements ou vibrations désagréables en appel',
-        'Plus aucun son à l’oreille alors que le haut-parleur externe marche'
+        'Grésillements ou vibrations en communication',
+        'Plus aucun son à l’oreille alors que le haut-parleur bas fonctionne'
       ],
       repair:
-        'Décrassage complet de la grille acoustique, contrôle des contacts dorés et remplacement du module écouteur.'
+        'Nettoyage complet de la grille acoustique, contrôle des contacts et remplacement du module écouteur.'
     },
     {
       id: 3,
       short: 'Châssis & boutons',
-      name: 'Châssis en titane & boutons latéraux',
+      name: 'Châssis, antennes & boutons latéraux',
       category: 'Structure',
       pick: 'mobile',
+      nodes: [
+        'inside_body',
+        'btn_off', 'btn_off_gears',
+        'btn_volume_down', 'btn_volume_down_gears',
+        'btn_volume_off',
+        'btn_volume_up', 'btn_volume_up_gears',
+        'profile_housing_bottom', 'profile_housing_dummies',
+        'profile_housing_left', 'profile_housing_right', 'profile_housing_top',
+        'antenn', 'wifi_antenn', 'grid_wires',
+        'screw_pentalobe'
+      ],
+      explodeAt: 78,
       definition:
-        'Armature métallique usinée qui aligne chaque composant interne, absorbe les chocs et intègre les antennes réseau ainsi que les nappes Power et Volume.',
+        'Armature métallique de précision qui maintient chaque pièce interne, intègre les antennes réseau/Wi-Fi et héberge les nappes des boutons Power, Volume et Vibreur.',
       faults: [
         'Cadre tordu après choc empêchant l’écran de bien se plaquer',
-        'Bouton Power, Volume ou Action bloqué, dur ou inactif',
-        'Perte de réseau mobile ou Wi-Fi après un choc sur le bord'
+        'Bouton Power, Volume ou silencieux bloqué, dur ou inactif',
+        'Réseau faible, Wi-Fi instable ou Bluetooth coupé après chute'
       ],
       repair:
-        'Redressage de précision ou transfert complet des composants dans un châssis neuf, et remplacement des nappes de boutons.'
+        'Redressage de précision ou transfert complet des composants dans un châssis neuf, et remplacement des nappes de boutons ou d’antennes.'
     },
     {
       id: 4,
@@ -73,33 +95,36 @@
       name: 'Carte mère (Logic Board)',
       category: 'Microsoudure',
       pick: 'chip',
+      nodes: ['motherboard', 'motherboard_cables_cover', 'motherboard_cover', 'cover', 'cover_flex_cables'],
+      explodeAt: 75,
       definition:
-        'Le cerveau électronique du téléphone : circuit multicouche portant le processeur, le stockage NAND, la puce réseau et tous les connecteurs internes.',
+        'Cerveau électronique multicouche du smartphone : il porte le processeur, la mémoire NAND, la puce de charge (PMIC), le modem réseau et tous les connecteurs internes protégés par leurs blindages.',
       faults: [
         'Téléphone totalement éteint suite à un court-circuit ou dégât liquide',
-        'Redémarrage en boucle sur le logo sans jamais démarrer',
-        'Surchauffe anormale, absence de rétroéclairage ou perte de réseau',
+        'Redémarrage en boucle sur le logo ou surchauffe anormale',
+        'Charge bloquée, absence de rétroéclairage ou perte totale de réseau',
         'Connecteur interne arraché avec pistes endommagées'
       ],
       repair:
-        'Localisation du court-circuit, mesures au multimètre et microsoudure au microscope (reballage BGA, reconstruction de pistes) pour sauver la carte et vos données.'
+        'Mesures au multimètre, recherche de court-circuit et microsoudure au microscope (reballage BGA, remplacement de puce PMIC, reconstruction de pistes) pour sauver la carte et vos données.'
     },
     {
       id: 5,
-      short: 'Puce de charge',
-      name: 'Puce de charge & alimentation (PMIC)',
-      category: 'Microsoudure',
-      pick: 'chip',
+      short: 'Lecteur SIM',
+      name: 'Lecteur de carte SIM & tiroir',
+      category: 'Connectique',
+      pick: 'mobile',
+      nodes: ['simholder', 'simholder_box', 'simholder_cable_cover'],
+      explodeAt: 42,
       definition:
-        'Circuit intégré spécialisé soudé sur la carte mère qui régule le courant venant du chargeur vers la batterie et alimente chaque ligne de tension.',
+        'Module modulaire relié à la carte mère qui accueille le tiroir SIM et établit le contact électrique avec la puce opérateur.',
       faults: [
-        'Charge bloquée à 1 % ou très lente malgré un câble neuf',
-        'Message « accessoire non pris en charge » ou chargeur non reconnu',
-        'Batterie qui se vide rapidement même après remplacement',
-        'Chauffe prononcée près du bas de la carte mère en charge'
+        'Message « Aucune carte SIM » ou « SIM non valide » malgré une puce fonctionnelle',
+        'Tiroir SIM coincé, cassé ou ressort d’éjection bloqué',
+        'Broches internes tordues ou oxydées coupant le réseau mobile'
       ],
       repair:
-        'Test des lignes de charge et remplacement de la puce PMIC/Tristar sous microscope à air chaud.'
+        'Extraction sécurisée sans abîmer le châssis, désoxydation et remplacement du lecteur SIM modulaire.'
     },
     {
       id: 6,
@@ -107,49 +132,55 @@
       name: 'Batterie lithium-ion',
       category: 'Énergie',
       pick: 'mobile',
+      nodes: ['battery'],
+      explodeAt: 52,
       definition:
-        'Cellule lithium-ion en L haute densité dotée d’une carte BMS qui protège contre les surtensions et communique le niveau de charge réel.',
+        'Cellule lithium-ion haute densité équipée d’une carte BMS qui régule la tension, protège contre les surchauffes et mesure l’état de santé.',
       faults: [
-        'Autonomie qui fond en quelques heures',
-        'Extinction brutale à 20 ou 30 % de batterie restante',
-        'Batterie gonflée qui soulève l’écran ou le dos (urgence sécurité)',
-        'Téléphone qui ne fonctionne que branché sur secteur'
+        'Autonomie qui chute en quelques heures',
+        'Extinction soudaine à 20 ou 30 % de batterie restante',
+        'Batterie gonflée qui soulève l’écran (intervention urgente)',
+        'Téléphone qui ne tient plus sans chargeur branché'
       ],
       repair:
-        'Mesure de capacité et de consommation, remplacement par une batterie neuve certifiée avec adhésifs de maintien d’origine.'
+        'Mesure de consommation réelle, retrait sécurisé des languettes adhésives et pose d’une batterie neuve certifiée.'
     },
     {
       id: 7,
       short: 'Caméra arrière',
-      name: 'Triple module caméra & capteur LiDAR',
+      name: 'Double module caméra arrière & flash',
       category: 'Optique',
       pick: 'mobile',
+      nodes: ['back_cam', 'back_cam_cover', 'back_cam_glass', 'inside_cam_holder', 'flashlight', 'flashlight_dummy'],
+      explodeAt: 65,
       definition:
-        'Bloc photo principal (grand-angle, ultra grand-angle, téléobjectif) avec stabilisation optique mécanique, flash True Tone et scanner LiDAR pour la mise au point.',
+        'Bloc photo principal stabilisé optiquement (grand-angle et ultra grand-angle) accompagné du flash LED True Tone et des verres de protection saphir.',
       faults: [
         'Image qui tremble avec bruit mécanique (stabilisateur OIS HS)',
-        'Écran noir en ouvrant l’appareil photo ou zoom impossible',
-        'Taches sombres fixes sur les photos ou mise au point floue',
-        'Vitre de lentille cassée laissant entrer la poussière'
+        'Écran noir en ouvrant l’appareil photo ou mise au point floue',
+        'Taches sombres sur les clichés ou flash inopérant',
+        'Verre de lentille cassé exposant le capteur à la poussière'
       ],
       repair:
-        'Remplacement ciblé de la vitre de lentille si le capteur est sain, ou changement complet du bloc optique et calibration.'
+        'Remplacement ciblé du verre de lentille si le capteur est intact, ou changement complet du bloc photo arrière.'
     },
     {
       id: 8,
       short: 'Vibreur',
-      name: 'Vibreur (Taptic Engine)',
+      name: 'Vibreur linéaire (Taptic Engine)',
       category: 'Mécanique',
       pick: 'mobile',
+      nodes: ['taptick'],
+      explodeAt: 52,
       definition:
-        'Moteur linéaire à résonance qui produit des vibrations nettes et les retours haptiques instantanés lors des notifications et interactions.',
+        'Moteur électromagnétique linéaire situé en bas du châssis, qui génère les vibrations d’appel et les retours haptiques précis du système.',
       faults: [
-        'Aucune vibration en mode silencieux ou lors des appels',
-        'Cliquetis métallique ou bruit sec à l’intérieur après une chute',
-        'Vibration faible ou irrégulière'
+        'Aucune vibration en mode silencieux ou aux notifications',
+        'Cliquetis métallique interne ou vibration anormale après chute',
+        'Retour haptique faible ou saccadé'
       ],
       repair:
-        'Vérification de la fixation, nettoyage du connecteur et remplacement rapide du module vibreur.'
+        'Contrôle des vis de maintien et du connecteur, puis remplacement rapide du module Taptic Engine.'
     },
     {
       id: 9,
@@ -157,918 +188,747 @@
       name: 'Haut-parleur principal (bas)',
       category: 'Audio',
       pick: 'mobile',
+      nodes: ['speaker', 'speaker_cover'],
+      explodeAt: 52,
       definition:
-        'Enceinte acoustique principale située en bas du téléphone pour les sonneries, la musique, les vidéos et les appels en mode mains libres.',
+        'Enceinte acoustique principale logée en bas du téléphone pour les sonneries, la musique, les vidéos et les appels mains libres.',
       faults: [
-        'Son saturé, craquements ou grésillements à fort volume',
-        'Volume très faible suite à la poussière ou l’humidité',
+        'Son saturé, craquements ou grésillements à volume élevé',
+        'Volume très faible dû à la poussière ou à l’humidité',
         'Coupure totale du son multimédia'
       ],
       repair:
-        'Nettoyage acoustique, test du circuit audio sur carte mère et remplacement de l’enceinte inférieure.'
+        'Décrassage acoustique, test de la sortie audio sur carte mère et remplacement de l’enceinte inférieure.'
     },
     {
       id: 10,
-      short: 'Port USB-C',
-      name: 'Connecteur de charge USB-C & micros bas',
+      short: 'Port de charge',
+      name: 'Connecteur de charge & microphones bas',
       category: 'Connectique',
       pick: 'mobile',
+      nodes: ['charging_port', 'charging_cable', 'inside_power_port', 'mic'],
+      explodeAt: 82,
       definition:
-        'Prise de charge et de transfert de données montée sur une nappe inférieure qui héberge également les microphones principaux d’appel.',
+        'Nappe inférieure regroupant le connecteur de charge, le transfert de données et les microphones principaux d’appel.',
       faults: [
-        'Faux contact obligeant à incliner ou maintenir le câble pour charger',
-        'Charge intermittente ou téléphone non reconnu par un ordinateur',
-        'Votre correspondant ne vous entend plus ou entend un souffle fort',
-        'Alerte liquide ou broches oxydées dans le connecteur'
+        'Faux contact obligeant à incliner le câble pour charger',
+        'Charge lente, intermittente ou appareil non reconnu sur PC',
+        'Votre correspondant ne vous entend plus ou entend un souffle',
+        'Alerte liquide ou broches oxydées dans la prise'
       ],
       repair:
-        'Désoxydation et nettoyage sécurisé du port, ou remplacement complet de la nappe de charge / microsoudure du connecteur.'
+        'Nettoyage et désoxydation sécurisée du connecteur, ou remplacement complet de la nappe de charge.'
     },
     {
       id: 11,
-      short: 'Vitre arrière & MagSafe',
+      short: 'Dos & MagSafe',
       name: 'Vitre arrière & bobine sans fil (MagSafe)',
       category: 'Coque & Énergie',
       pick: 'mobile',
+      nodes: ['back_cover', 'backplate', 'wireless_charge', 'magnets'],
+      explodeAt: 96,
       definition:
-        'Dos en verre trempé dépoli qui protège l’arrière du téléphone et intègre la bobine en cuivre de charge sans fil par induction, les aimants et l’antenne NFC.',
+        'Dos en verre trempé associé à la bobine en cuivre de charge par induction, l’anneau magnétique MagSafe et l’antenne NFC.',
       faults: [
-        'Vitre arrière brisée ou étoilée laissant passer poussière et humidité',
-        'Charge sans fil (induction) lente, coupée ou surchauffe au dos',
-        'Paiement sans contact ou lecture NFC inopérante'
+        'Vitre arrière brisée laissant passer poussière et humidité',
+        'Charge sans fil coupée, instable ou surchauffe au dos',
+        'Aimants MagSafe décollés ou paiement sans contact NFC inopérant'
       ],
       repair:
-        'Remplacement propre de la vitre arrière et vérification de la bobine de charge sans fil et de l’antenne NFC.'
+        'Remplacement propre de la vitre arrière et contrôle de la bobine de charge par induction et de l’antenne NFC.'
     }
   ];
 
-  const VERT_SRC = `#version 300 es
-precision highp float;
-
-layout(location = 0) in vec3 aPos;
-layout(location = 1) in vec3 aNormal;
-layout(location = 2) in vec2 aUv;
-layout(location = 3) in vec3 aColor;
-layout(location = 4) in vec3 aMat; // x: metallic, y: roughness, z: flag
-
-uniform mat4 uViewProj;
-uniform vec3 uPartOffset;
-
-out vec3 vWorldPos;
-out vec3 vNormal;
-out vec2 vUv;
-out vec3 vColor;
-out vec3 vMat;
-out vec3 vLocalPos;
-
-void main() {
-  vec3 worldPos = aPos + uPartOffset;
-  vWorldPos = worldPos;
-  vLocalPos = aPos;
-  vNormal = aNormal;
-  vUv = aUv;
-  vColor = aColor;
-  vMat = aMat;
-  gl_Position = uViewProj * vec4(worldPos, 1.0);
-}
-`;
-
-  const FRAG_SRC = `#version 300 es
-precision highp float;
-
-in vec3 vWorldPos;
-in vec3 vNormal;
-in vec2 vUv;
-in vec3 vColor;
-in vec3 vMat;
-in vec3 vLocalPos;
-
-uniform vec3 uEyePos;
-uniform float uTime;
-uniform float uAlpha;
-uniform float uHighlight;
-uniform vec4 uTexReady;
-uniform sampler2D uTexScreen;
-uniform sampler2D uTexPcb;
-uniform sampler2D uTexBattery;
-uniform sampler2D uTexMagsafe;
-
-out vec4 fragColor;
-
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-vec3 srgbToLinear(vec3 c) {
-  return pow(max(c, vec3(0.0)), vec3(2.2));
-}
-
-// Derive subtle real-time micro-surface normal relief from photographic texture luminance
-vec3 perturbNormalFromHeight(vec3 N, vec3 pos, float height, float strength) {
-  vec3 dpdx = dFdx(pos);
-  vec3 dpdy = dFdy(pos);
-  float dhdx = dFdx(height);
-  float dhdy = dFdy(height);
-  vec3 r1 = cross(dpdy, N);
-  vec3 r2 = cross(N, dpdx);
-  float det = dot(dpdx, r1);
-  if (abs(det) < 1e-7) return N;
-  vec3 surfGrad = sign(det) * (dhdx * r1 + dhdy * r2);
-  return normalize(abs(det) * N - surfGrad * strength);
-}
-
-vec3 studioEnv(vec3 R, float rough) {
-  float y = clamp(R.y * 0.5 + 0.5, 0.0, 1.0);
-  vec3 floorCol = vec3(0.04, 0.04, 0.05);
-  vec3 horizCol = vec3(0.28, 0.27, 0.26);
-  vec3 skyCol = vec3(0.12, 0.13, 0.16);
-  vec3 env = mix(floorCol, horizCol, smoothstep(0.18, 0.50, y));
-  env = mix(env, skyCol, smoothstep(0.50, 0.92, y));
-
-  // Crisp studio softboxes for authentic titanium & glass reflections
-  float box1 = smoothstep(0.54 - rough * 0.30, 0.92, dot(R, normalize(vec3(0.65, 0.65, 0.45))));
-  float box2 = smoothstep(0.58 - rough * 0.30, 0.94, dot(R, normalize(vec3(-0.75, 0.25, 0.55))));
-  float box3 = smoothstep(0.60 - rough * 0.28, 0.95, dot(R, normalize(vec3(0.1, 0.4, -0.9))));
-  env += vec3(1.00, 0.92, 0.84) * box1 * (1.05 - rough * 0.58);
-  env += vec3(0.80, 0.88, 1.00) * box2 * (0.72 - rough * 0.38);
-  env += vec3(0.98, 0.68, 0.48) * box3 * (0.62 - rough * 0.32);
-  return env;
-}
-
-void main() {
-  vec3 N = normalize(vNormal);
-  if (!gl_FrontFacing) N = -N;
-  vec3 V = normalize(uEyePos - vWorldPos);
-  float NdotV = max(dot(N, V), 0.001);
-
-  vec3 baseColor = vColor;
-  float metallic = vMat.x;
-  float roughness = clamp(vMat.y, 0.04, 0.95);
-  float flag = vMat.z;
-  vec3 emissive = vec3(0.0);
-
-  // 1: Active OLED smartphone display (Nano Banana photorealistic wallpaper + glass optics)
-  if (flag > 0.5 && flag < 1.5) {
-    vec2 p = clamp(vUv, 0.001, 0.999);
-    vec3 fallbackBg = mix(vec3(0.012, 0.013, 0.018), vec3(0.032, 0.025, 0.030), p.y);
-    vec3 texLin = srgbToLinear(texture(uTexScreen, p).rgb);
-    vec3 oledImg = mix(fallbackBg, texLin * 1.08, uTexReady.x);
-
-    // Subtle crisp flagship lockscreen micro-UI (bottom home bar + top-right signal/battery)
-    float homeBar = 1.0 - smoothstep(0.0, 0.004, max(abs(p.x - 0.5) - 0.16, abs(p.y - 0.026) - 0.0032));
-    float batt = 1.0 - smoothstep(0.0, 0.003, max(abs(p.x - 0.855) - 0.032, abs(p.y - 0.958) - 0.0068));
-    float sig1 = 1.0 - smoothstep(0.0, 0.002, max(abs(p.x - 0.765) - 0.0045, abs(p.y - 0.954) - 0.0038));
-    float sig2 = 1.0 - smoothstep(0.0, 0.002, max(abs(p.x - 0.782) - 0.0045, abs(p.y - 0.956) - 0.0058));
-    float sig3 = 1.0 - smoothstep(0.0, 0.002, max(abs(p.x - 0.799) - 0.0045, abs(p.y - 0.958) - 0.0078));
-
-    emissive = oledImg * 0.92;
-    emissive += vec3(0.95, 0.95, 0.96) * homeBar * 0.58;
-    emissive += vec3(0.92, 0.92, 0.95) * (batt * 0.40 + (sig1 + sig2 + sig3) * 0.34);
-
-    baseColor = vec3(0.015, 0.016, 0.020);
-    roughness = 0.04;
-    metallic = 0.08;
-  }
-  // 2: Logic board PCB (Nano Banana photorealistic black flagship PCB + smart metallic/roughness & bump)
-  else if (flag > 1.5 && flag < 2.5) {
-    vec2 uv = clamp(vUv, 0.002, 0.998);
-    vec3 texSrgb = texture(uTexPcb, uv).rgb;
-    vec3 texLin = srgbToLinear(texSrgb);
-    float lum = dot(texSrgb, vec3(0.299, 0.587, 0.114));
-    float sat = max(texSrgb.r, max(texSrgb.g, texSrgb.b)) - min(texSrgb.r, min(texSrgb.g, texSrgb.b));
-
-    // Silver EMI shields: high luminance, low saturation -> metallic brushed steel
-    float isShield = smoothstep(0.46, 0.68, lum) * (1.0 - smoothstep(0.12, 0.28, sat));
-    // Gold pins & amber Kapton flex: warm hue
-    float isWarm = smoothstep(0.10, 0.24, texSrgb.r - texSrgb.b) * smoothstep(0.22, 0.45, lum);
-
-    baseColor = mix(baseColor, texLin * 1.15, uTexReady.y);
-    metallic = mix(metallic, clamp(0.14 + isShield * 0.78 + isWarm * 0.46, 0.10, 0.92), uTexReady.y);
-    roughness = mix(roughness, clamp(0.48 - isShield * 0.26 - isWarm * 0.18, 0.18, 0.58), uTexReady.y);
-
-    if (uTexReady.y > 0.5) {
-      N = perturbNormalFromHeight(N, vWorldPos, lum, 0.016);
-      NdotV = max(dot(N, V), 0.001);
-    }
-  }
-  // 3: Brushed dark titanium frame anisotropy
-  else if (flag > 2.5 && flag < 3.5) {
-    float grain = sin(vLocalPos.y * 460.0 + vLocalPos.x * 110.0) * 0.5 + 0.5;
-    baseColor *= 0.91 + grain * 0.16;
-    roughness = clamp(roughness + (grain - 0.5) * 0.07, 0.14, 0.48);
-  }
-  // 4: Sapphire camera lens optical AR coating
-  else if (flag > 3.5 && flag < 4.5) {
-    float r = length(vUv - 0.5) * 2.0;
-    float iris = smoothstep(0.16, 0.20, r) - smoothstep(0.32, 0.36, r);
-    float ring2 = smoothstep(0.56, 0.60, r) - smoothstep(0.68, 0.72, r);
-    float arShift = pow(1.0 - NdotV, 2.2);
-    baseColor = vec3(0.018, 0.025, 0.055) + vec3(0.06, 0.11, 0.26) * (iris + ring2 * 0.65);
-    emissive += mix(vec3(0.09, 0.24, 0.58), vec3(0.36, 0.14, 0.52), r) * arShift * 0.48;
-    roughness = 0.035;
-    metallic = 0.22;
-  }
-  // 5: MagSafe concentric wound copper coil
-  else if (flag > 4.5 && flag < 5.5) {
-    float rings = sin(vUv.y * 84.0) * 0.5 + 0.5;
-    baseColor = mix(vec3(0.52, 0.26, 0.10), vec3(0.94, 0.58, 0.26), rings);
-    metallic = 0.93;
-    roughness = 0.18 + (1.0 - rings) * 0.16;
-  }
-  // 6: Frosted Space Black titanium back glass
-  else if (flag > 5.5 && flag < 6.5) {
-    float frost = hash21(floor(vUv * 320.0));
-    baseColor *= 0.93 + frost * 0.12;
-    vec2 c = (vUv - vec2(0.5, 0.50)) * vec2(1.0, 2.05);
-    float d = length(c);
-    float ring = (1.0 - smoothstep(0.104, 0.111, d)) * smoothstep(0.080, 0.087, d);
-    baseColor = mix(baseColor, vec3(0.26, 0.27, 0.30), ring * 0.62);
-    roughness = mix(roughness, 0.06, ring * 0.85);
-  }
-  // 7: Battery pouch (Nano Banana photorealistic matte black Li-ion cell)
-  else if (flag > 6.5 && flag < 7.5) {
-    vec2 uv = clamp(vUv, 0.002, 0.998);
-    vec3 texSrgb = texture(uTexBattery, uv).rgb;
-    vec3 texLin = srgbToLinear(texSrgb);
-    float lum = dot(texSrgb, vec3(0.299, 0.587, 0.114));
-    float isKapton = smoothstep(0.12, 0.28, texSrgb.r - texSrgb.b);
-
-    baseColor = mix(baseColor, texLin * 1.25, uTexReady.z);
-    metallic = mix(metallic, clamp(0.16 + isKapton * 0.32 + lum * 0.18, 0.12, 0.52), uTexReady.z);
-    roughness = mix(roughness, clamp(0.46 - isKapton * 0.18, 0.24, 0.56), uTexReady.z);
-    if (uTexReady.z > 0.5) {
-      N = perturbNormalFromHeight(N, vWorldPos, lum, 0.009);
-      NdotV = max(dot(N, V), 0.001);
-    }
-  }
-  // 8: Inner Rear Glass & MagSafe graphite thermal assembly (Nano Banana macro texture)
-  else if (flag > 7.5 && flag < 8.5) {
-    vec2 uv = clamp(vUv, 0.002, 0.998);
-    vec3 texSrgb = texture(uTexMagsafe, uv).rgb;
-    vec3 texLin = srgbToLinear(texSrgb);
-    float lum = dot(texSrgb, vec3(0.299, 0.587, 0.114));
-    float isCopper = smoothstep(0.10, 0.26, texSrgb.r - texSrgb.b);
-    float isMetal = smoothstep(0.44, 0.68, lum);
-
-    baseColor = mix(baseColor, texLin * 1.18, uTexReady.w);
-    metallic = mix(metallic, clamp(0.20 + isCopper * 0.65 + isMetal * 0.55, 0.16, 0.90), uTexReady.w);
-    roughness = mix(roughness, clamp(0.44 - isCopper * 0.20 - isMetal * 0.18, 0.18, 0.54), uTexReady.w);
-    if (uTexReady.w > 0.5) {
-      N = perturbNormalFromHeight(N, vWorldPos, lum, 0.012);
-      NdotV = max(dot(N, V), 0.001);
-    }
-  }
-  // 9: Rear of OLED Display — dark copper-graphite thermal dissipation foil
-  else if (flag > 8.5 && flag < 9.5) {
-    float grain = hash21(floor(vUv * 220.0));
-    float seam = smoothstep(0.42, 0.45, abs(vUv.x - 0.5)) + smoothstep(0.44, 0.47, abs(vUv.y - 0.5));
-    vec3 graphite = vec3(0.08, 0.082, 0.092) * (0.92 + grain * 0.16);
-    vec3 copperEdge = vec3(0.58, 0.32, 0.16);
-    baseColor = mix(graphite, copperEdge, clamp(seam * 0.65, 0.0, 0.85));
-    metallic = mix(0.42, 0.86, clamp(seam, 0.0, 1.0));
-    roughness = mix(0.38, 0.24, clamp(seam, 0.0, 1.0));
-  }
-
-  // Lighting (3 studio lights + studio reflection)
-  vec3 F0 = mix(vec3(0.04), baseColor, metallic);
-  vec3 F = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
-
-  vec3 L1 = normalize(vec3(0.62, 0.72, 0.65));
-  vec3 L2 = normalize(vec3(-0.78, 0.24, 0.58));
-  vec3 L3 = normalize(vec3(0.15, -0.55, -0.82));
-
-  vec3 lightCols[3];
-  lightCols[0] = vec3(1.05, 0.97, 0.90) * 1.45;
-  lightCols[1] = vec3(0.78, 0.86, 1.02) * 0.85;
-  lightCols[2] = vec3(1.00, 0.68, 0.48) * 0.72;
-
-  vec3 lightDirs[3];
-  lightDirs[0] = L1;
-  lightDirs[1] = L2;
-  lightDirs[2] = L3;
-
-  vec3 diffuse = vec3(0.0);
-  vec3 specular = vec3(0.0);
-  float shininess = mix(140.0, 10.0, roughness * roughness);
-
-  for (int i = 0; i < 3; i++) {
-    vec3 L = lightDirs[i];
-    float NdotL = max(dot(N, L), 0.0);
-    vec3 H = normalize(L + V);
-    float NdotH = max(dot(N, H), 0.0);
-    float spec = pow(NdotH, shininess) * (shininess + 8.0) / 25.1327;
-    diffuse += lightCols[i] * NdotL * (1.0 - metallic);
-    specular += lightCols[i] * spec * F * (1.15 - roughness * 0.65) * NdotL;
-  }
-
-  vec3 R = reflect(-V, N);
-  vec3 env = studioEnv(R, roughness);
-  vec3 ambient = baseColor * (0.20 * (1.0 - metallic)) + env * F * (0.95 - roughness * 0.55);
-
-  vec3 color = baseColor * diffuse * 0.78 + specular * 0.55 + ambient + emissive;
-
-  // Interactive OT404 orange rim highlight on hover / selection (keeps dark photographic textures crisp)
-  if (uHighlight > 0.005) {
-    float pulse = 0.88 + 0.12 * sin(uTime * 4.2);
-    float rim = pow(1.0 - NdotV, 2.2);
-    vec3 accent = vec3(1.0, 0.44, 0.12);
-    color = color * (1.0 + 0.12 * uHighlight) + accent * 0.022 * uHighlight;
-    color += accent * rim * uHighlight * pulse * 1.15;
-  }
-
-  // X-Ray glass Fresnel boost so translucent shells stay crisply readable
-  float outAlpha = uAlpha;
-  if (uAlpha < 0.96) {
-    float edge = pow(1.0 - NdotV, 2.4);
-    color += vec3(0.75, 0.82, 0.95) * edge * 0.35;
-    outAlpha = clamp(uAlpha + edge * 0.45, 0.12, 0.85);
-  }
-
-  // Filmic tone mapping + gamma
-  color = (color * (2.51 * color + 0.03)) / (color * (2.43 * color + 0.59) + 0.14);
-  color = pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.2));
-  fragColor = vec4(color, outAlpha);
-}
-`;
-
-  function compileShader(gl, type, source) {
-    const sh = gl.createShader(type);
-    gl.shaderSource(sh, source);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      const log = gl.getShaderInfoLog(sh);
-      gl.deleteShader(sh);
-      throw new Error('Shader compile error: ' + log);
-    }
-    return sh;
-  }
-
-  function createProgram(gl, vs, fs) {
-    const p = gl.createProgram();
-    gl.attachShader(p, compileShader(gl, gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, compileShader(gl, gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-      const log = gl.getProgramInfoLog(p);
-      gl.deleteProgram(p);
-      throw new Error('Program link error: ' + log);
-    }
-    return p;
-  }
-
-  const root = document.getElementById('explorer');
-  if (!root) return;
-
-  const stage = root.querySelector('.stage-3d');
-  const canvas = document.getElementById('phone-canvas');
-  const tooltip = document.getElementById('phone-tooltip');
-  const statusEl = document.getElementById('phone-status');
-  const slider = document.getElementById('explode-slider');
-  const explodeVal = document.getElementById('explode-val');
-  const chipList = document.getElementById('part-chips');
-  const detailBox = document.getElementById('part-detail');
-  const modeBtns = [...root.querySelectorAll('[data-mode]')];
-
-  let wasm = null;
-  let gl = null;
-  let program = null;
-  let vao = null;
-  let uniforms = null;
-  let texReady = [0, 0, 0, 0];
-  let running = false;
-  let loading = false;
-  let ready = false;
-  let rafId = 0;
-  let lastTime = 0;
-  let activePart = -1;
-  let hoveredPart = -1;
-
-  // Build quick-select pills for all 12 parts
-  const chipButtons = PARTS.map(part => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'part-chip';
-    btn.dataset.part = String(part.id);
-    btn.setAttribute('aria-pressed', 'false');
-    btn.innerHTML = `<span>${String(part.id + 1).padStart(2, '0')}</span>${part.short}`;
-    btn.addEventListener('click', () => selectPartUI(part.id, true));
-    chipList.append(btn);
-    return btn;
+  // Build exact node-name -> partId lookup
+  const NAME_TO_PART = new Map();
+  PARTS.forEach(p => {
+    p.nodes.forEach(name => NAME_TO_PART.set(name.toLowerCase(), p.id));
   });
 
-  function renderPartDetail(partId) {
-    chipButtons.forEach((btn, i) => {
-      const active = i === partId;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-pressed', String(active));
-      if (active) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-    });
+  function resolvePartByName(name) {
+    if (!name) return -1;
+    const low = name.toLowerCase();
+    if (NAME_TO_PART.has(low)) return NAME_TO_PART.get(low);
+    if (low.startsWith('screw')) return 3;
+    if (low.includes('front_panel')) return 0;
+    if (low.includes('earspeaker')) return 2;
+    if (low.includes('front_cam') || low.includes('front_sensor')) return 1;
+    if (low.includes('motherboard') || low.includes('cover_flex')) return 4;
+    if (low.includes('simholder')) return 5;
+    if (low.includes('battery')) return 6;
+    if (low.includes('back_cam') || low.includes('flashlight')) return 7;
+    if (low.includes('taptick') || low.includes('taptic')) return 8;
+    if (low.includes('speaker')) return 9;
+    if (low.includes('charging') || low.includes('power_port') || low === 'mic') return 10;
+    if (low.includes('back_cover') || low.includes('backplate') || low.includes('wireless') || low.includes('magnet')) return 11;
+    if (low.includes('btn_') || low.includes('profile_housing') || low.includes('antenn') || low.includes('inside_body')) return 3;
+    return -1;
+  }
 
-    if (partId < 0 || partId >= PARTS.length) {
-      detailBox.innerHTML = `
-        <div class="part-empty">
-          <span class="part-cat">12 composants modélisés</span>
-          <h3>Cliquez une pièce sur le téléphone</h3>
-          <p>Faites pivoter le téléphone, ouvrez la vue éclatée ou activez les rayons X pour cliquer directement sur chaque composant interne et découvrir ses pannes fréquentes.</p>
-          <div class="part-quick-actions">
-            <button type="button" class="btn orange" data-quick-explode>Ouvrir la vue éclatée</button>
-            <button type="button" class="btn ghost" data-quick-xray>Activer les rayons X</button>
-          </div>
-        </div>
-      `;
-      detailBox.querySelector('[data-quick-explode]')?.addEventListener('click', () => setMode('exploded'));
-      detailBox.querySelector('[data-quick-xray]')?.addEventListener('click', () => setMode('xray'));
-      return;
+  const sectionEl = document.getElementById('explorer');
+  const frameEl = document.getElementById('phone-frame');
+  const statusEl = document.getElementById('phone-status');
+  const tooltipEl = document.getElementById('phone-tooltip');
+  const sliderEl = document.getElementById('explode-slider');
+  const sliderOut = document.getElementById('explode-val');
+  const chipsEl = document.getElementById('part-chips');
+  const detailEl = document.getElementById('part-detail');
+  const playBtn = document.getElementById('play-teardown-btn');
+  const restoreBtn = document.getElementById('restore-parts-btn');
+  const modeButtons = Array.from(document.querySelectorAll('.mode-switch button[data-mode]'));
+
+  if (!sectionEl || !frameEl) return;
+
+  const state = {
+    api: null,
+    ready: false,
+    initializing: false,
+    mode: 'assembled',
+    explodePct: 0,
+    playing: false,
+    playPoll: null,
+    xray: false,
+    flipped: false,
+    selectedPart: -1,
+    isolatedPart: -1,
+    hiddenParts: new Set(),
+    partNodes: new Map(), // partId -> Set<instanceID> (depth-5 subassemblies)
+    nodeToPart: new Map(), // any instanceID -> partId
+    pendingMode: null,
+    tipTimer: null,
+    seekSeq: 0
+  };
+
+  function showToast(text) {
+    if (!tooltipEl) return;
+    tooltipEl.textContent = text;
+    tooltipEl.hidden = false;
+    clearTimeout(state.tipTimer);
+    state.tipTimer = setTimeout(() => {
+      tooltipEl.hidden = true;
+    }, 2200);
+  }
+
+  function updatePlayButton() {
+    if (!playBtn) return;
+    playBtn.setAttribute('aria-pressed', String(state.playing));
+    const iconPlay = playBtn.querySelector('.icon-play');
+    const iconPause = playBtn.querySelector('.icon-pause');
+    const label = playBtn.querySelector('span');
+    if (iconPlay) iconPlay.hidden = state.playing;
+    if (iconPause) iconPause.hidden = !state.playing;
+    if (label) label.textContent = state.playing ? 'Pause' : 'Démonter';
+  }
+
+  function updateRestoreButton() {
+    if (!restoreBtn) return;
+    const count = state.hiddenParts.size;
+    if (state.isolatedPart >= 0) {
+      restoreBtn.hidden = false;
+      restoreBtn.textContent = 'Tout réafficher';
+    } else if (count > 0) {
+      restoreBtn.hidden = false;
+      restoreBtn.textContent = count === 1 ? 'Réafficher 1 pièce' : `Réafficher (${count})`;
+    } else {
+      restoreBtn.hidden = true;
     }
+  }
 
-    const p = PARTS[partId];
-    const faultsHtml = p.faults.map(f => `<li>${f}</li>`).join('');
-    detailBox.innerHTML = `
-      <div class="part-card" key="${p.id}">
-        <div class="part-head">
-          <span class="part-cat">${p.category}</span>
-          <span class="part-num">#${String(p.id + 1).padStart(2, '0')} / 12</span>
-        </div>
-        <h3>${p.name}</h3>
-        <div class="part-block">
-          <h4>Définition</h4>
-          <p>${p.definition}</p>
-        </div>
-        <div class="part-block">
-          <h4>Pannes souvent connues</h4>
-          <ul class="fault-list">${faultsHtml}</ul>
-        </div>
-        <div class="part-block part-atelier">
-          <h4>Intervention OT404</h4>
-          <p>${p.repair}</p>
-        </div>
-        <div class="part-cta-row">
-          <a href="#devis" class="btn orange" data-report-part="${p.id}">
-            Signaler cette panne
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-          </a>
-          <button type="button" class="btn ghost" data-clear-part>Vue globale</button>
-        </div>
-      </div>
-    `;
+  function setSliderUI(pct) {
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    state.explodePct = clamped;
+    if (sliderEl) sliderEl.value = String(clamped);
+    if (sliderOut) sliderOut.textContent = clamped + '%';
+  }
 
-    detailBox.querySelector('[data-report-part]')?.addEventListener('click', () => {
-      if (root.classList.contains('is-fullscreen')) toggleFullscreen(false);
-      const deviceType = document.getElementById('type');
-      const problemText = document.getElementById('problemText');
-      if (deviceType) deviceType.value = p.pick;
-      if (problemText) {
-        problemText.value = p.name + ' : ';
-        problemText.setCustomValidity('');
-        setTimeout(() => problemText.focus(), 220);
-      }
-    });
-    detailBox.querySelector('[data-clear-part]')?.addEventListener('click', () => {
-      selectPartUI(-1, true);
+  function updateModeButtons(mode) {
+    state.mode = mode;
+    modeButtons.forEach(btn => {
+      const on = btn.dataset.mode === mode;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
     });
   }
 
-  function updateModeUI(explodeTarget, xrayOn) {
-    const pct = Math.round(explodeTarget * 100);
-    if (slider) slider.value = String(pct);
-    if (explodeVal) explodeVal.textContent = pct + '%';
-    modeBtns.forEach(btn => {
-      const m = btn.dataset.mode;
-      const isOn =
-        (m === 'xray' && xrayOn) ||
-        (m === 'exploded' && !xrayOn && explodeTarget >= 0.5) ||
-        (m === 'assembled' && !xrayOn && explodeTarget < 0.5);
-      btn.classList.toggle('active', isOn);
-      btn.setAttribute('aria-pressed', String(isOn));
+  function pctToTime(pct) {
+    const ratio = Math.max(0, Math.min(1, pct / 100));
+    return MIN_ANIM_TIME + ratio * (MAX_ANIM_TIME - MIN_ANIM_TIME);
+  }
+
+  function timeToPct(sec) {
+    const ratio = (sec - MIN_ANIM_TIME) / (MAX_ANIM_TIME - MIN_ANIM_TIME);
+    return Math.max(0, Math.min(100, Math.round(ratio * 100)));
+  }
+
+  function stopPlayback() {
+    if (!state.playing) return;
+    state.playing = false;
+    clearInterval(state.playPoll);
+    state.playPoll = null;
+    if (state.api) state.api.pause();
+    updatePlayButton();
+  }
+
+  function seekToPercent(pct) {
+    setSliderUI(pct);
+    if (!state.api || !state.ready) return;
+    const t = pctToTime(pct);
+    const seq = ++state.seekSeq;
+    state.api.setCycleMode('one');
+    state.api.setSpeed(0.0001);
+    state.api.seekTo(t, () => {
+      if (seq !== state.seekSeq) return;
+      if (typeof state.api.refreshDraw === 'function') state.api.refreshDraw();
+      if (!state.playing) {
+        state.api.play(() => {
+          state.api.seekTo(t);
+          setTimeout(() => {
+            if (seq !== state.seekSeq || state.playing) return;
+            state.api.pause(() => {
+              state.api.seekTo(t);
+              if (typeof state.api.refreshDraw === 'function') state.api.refreshDraw();
+            });
+          }, 70);
+        });
+      }
     });
+  }
+
+  function frameCameraForState(duration = 0.65) {
+    if (!state.api || !state.ready) return;
+    const exploded = state.explodePct >= 25;
+    const narrow = frameEl.clientWidth > 0 && frameEl.clientWidth < 540;
+    const sign = state.flipped ? -1 : 1;
+    const scale = narrow ? 1.38 : 1.0;
+    const eye = exploded
+      ? [0.24 * scale * sign, -0.29 * scale * sign, 0.145 + (narrow ? 0.015 : 0)]
+      : [0.18 * (narrow ? 1.12 : 1) * sign, -0.19 * (narrow ? 1.12 : 1) * sign, 0.10];
+    const target = exploded
+      ? [0.015, 0.0, 0.074]
+      : [0.0, 0.0, 0.073];
+    state.api.setCameraLookAt(eye, target, duration);
+  }
+
+  function applyVisibility() {
+    if (!state.api || !state.ready) return;
+    state.partNodes.forEach((idSet, partId) => {
+      const visible = state.isolatedPart >= 0
+        ? partId === state.isolatedPart
+        : !state.hiddenParts.has(partId);
+      idSet.forEach(id => {
+        if (visible) state.api.show(id);
+        else state.api.hide(id);
+      });
+    });
+    updateRestoreButton();
+    renderChips();
+    renderInspector();
+  }
+
+  function showAllParts(refocus = false) {
+    state.isolatedPart = -1;
+    state.hiddenParts.clear();
+    applyVisibility();
+    if (refocus) frameCameraForState(0.55);
+  }
+
+  function toggleIsolatePart(partId) {
+    if (partId < 0) return;
+    stopPlayback();
+    if (state.isolatedPart === partId) {
+      showAllParts(true);
+      showToast('Toutes les pièces affichées');
+      return;
+    }
+    state.hiddenParts.clear();
+    state.isolatedPart = partId;
+    applyVisibility();
+    if (state.api && state.ready && typeof state.api.focusOnVisibleGeometries === 'function') {
+      setTimeout(() => state.api.focusOnVisibleGeometries(), 60);
+    }
+    showToast(PARTS[partId].short + ' isolé en 3D');
+  }
+
+  function toggleHidePart(partId) {
+    if (partId < 0) return;
+    stopPlayback();
+    if (state.isolatedPart >= 0) {
+      state.isolatedPart = -1;
+    }
+    if (state.hiddenParts.has(partId)) {
+      state.hiddenParts.delete(partId);
+      showToast(PARTS[partId].short + ' remis en place');
+    } else {
+      state.hiddenParts.add(partId);
+      showToast(PARTS[partId].short + ' retiré');
+    }
+    applyVisibility();
   }
 
   function setMode(mode) {
-    if (!wasm) return;
+    stopPlayback();
+    updateModeButtons(mode);
+
     if (mode === 'assembled') {
-      wasm.set_xray(0);
-      wasm.set_explode(0.0);
-      updateModeUI(0.0, false);
+      state.xray = false;
+      if (state.api && state.ready) state.api.setWireframe(false);
+      if (state.isolatedPart >= 0 || state.hiddenParts.size > 0) showAllParts(false);
+      seekToPercent(0);
+      frameCameraForState(0.65);
     } else if (mode === 'exploded') {
-      wasm.set_xray(0);
-      wasm.set_explode(1.0);
-      updateModeUI(1.0, false);
+      state.xray = false;
+      if (state.api && state.ready) state.api.setWireframe(false);
+      seekToPercent(100);
+      frameCameraForState(0.7);
     } else if (mode === 'xray') {
-      const next = wasm.get_xray() ? 0 : 1;
-      wasm.set_xray(next);
-      if (next && wasm.get_explode() < 0.25) wasm.set_explode(0.22);
-      updateModeUI(wasm.get_explode(), Boolean(next));
+      state.xray = true;
+      if (state.explodePct < 35) seekToPercent(65);
+      if (state.api && state.ready) {
+        state.api.setWireframe(true, { color: 'FF7625AA' });
+      }
+      frameCameraForState(0.65);
     }
   }
 
-  function selectPartUI(partId, focusCamera) {
-    activePart = partId;
-    if (wasm) {
-      wasm.select_part(partId, focusCamera ? 1 : 0);
-      updateModeUI(wasm.get_explode(), Boolean(wasm.get_xray()));
+  function togglePlayback() {
+    if (!state.api || !state.ready) return;
+    if (state.playing) {
+      stopPlayback();
+      return;
     }
-    renderPartDetail(partId);
+    if (state.isolatedPart >= 0) showAllParts(false);
+    if (state.explodePct >= 97) {
+      setSliderUI(0);
+      state.api.seekTo(MIN_ANIM_TIME);
+    }
+    state.playing = true;
+    updatePlayButton();
+    updateModeButtons('exploded');
+    state.api.setCycleMode('one');
+    state.api.setSpeed(2.2);
+    state.api.play();
+    state.api.setCameraLookAt([0.24, -0.29, 0.145], [0.015, 0.0, 0.074], 0.8);
+
+    clearInterval(state.playPoll);
+    state.playPoll = setInterval(() => {
+      if (!state.playing || !state.api) return;
+      state.api.getCurrentTime((err, sec) => {
+        if (err || typeof sec !== 'number') return;
+        const pct = timeToPct(sec);
+        setSliderUI(pct);
+        if (sec >= MAX_ANIM_TIME - 0.15) {
+          stopPlayback();
+          setSliderUI(100);
+          state.api.seekTo(MAX_ANIM_TIME);
+        }
+      });
+    }, 100);
   }
 
-  function resizeCanvas() {
-    if (!canvas || !gl || !wasm) return;
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(rect.width * dpr));
-    const h = Math.max(1, Math.round(rect.height * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    gl.viewport(0, 0, w, h);
-    wasm.resize(rect.width || 1, rect.height || 1);
+  function zoomCamera(factor) {
+    if (!state.api || !state.ready) return;
+    state.api.getCameraLookAt((err, cam) => {
+      if (err || !cam) return;
+      const dx = cam.position[0] - cam.target[0];
+      const dy = cam.position[1] - cam.target[1];
+      const dz = cam.position[2] - cam.target[2];
+      const dist = Math.hypot(dx, dy, dz) || 0.3;
+      const nextDist = Math.max(0.11, Math.min(0.95, dist * factor));
+      const scale = nextDist / dist;
+      state.api.setCameraLookAt(
+        [cam.target[0] + dx * scale, cam.target[1] + dy * scale, cam.target[2] + dz * scale],
+        cam.target,
+        0.35
+      );
+    });
   }
 
-  function drawFrame(now) {
-    if (!running || !wasm || !gl) return;
-    const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
-    lastTime = now;
-
-    wasm.tick(dt);
-
-    const mem = wasm.memory.buffer;
-    const camPtr = wasm.camera_data_ptr();
-    const cam = new Float32Array(mem, camPtr, 24);
-    const metaPtr = wasm.part_meta_ptr();
-    const meta = new Float32Array(mem, metaPtr, PARTS.length * 12);
-
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
-    gl.useProgram(program);
-    gl.bindVertexArray(vao);
-    gl.uniformMatrix4fv(uniforms.viewProj, false, cam.subarray(0, 16));
-    gl.uniform3f(uniforms.eyePos, cam[16], cam[17], cam[18]);
-    gl.uniform1f(uniforms.time, cam[19]);
-    gl.uniform4f(uniforms.texReady, texReady[0], texReady[1], texReady[2], texReady[3]);
-
-    // Pass 1: Opaque components
-    gl.disable(gl.BLEND);
-    gl.depthMask(true);
-    for (let i = 0; i < PARTS.length; i++) {
-      const b = i * 12;
-      if (meta[b + 10] > 0.5) continue;
-      gl.uniform3f(uniforms.partOffset, meta[b], meta[b + 1], meta[b + 2]);
-      gl.uniform1f(uniforms.alpha, meta[b + 3]);
-      gl.uniform1f(uniforms.highlight, meta[b + 4]);
-      gl.drawElements(gl.TRIANGLES, meta[b + 6] | 0, gl.UNSIGNED_INT, (meta[b + 5] | 0) * 4);
-    }
-
-    // Pass 2: Translucent / X-Ray shells
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
-    for (let i = 0; i < PARTS.length; i++) {
-      const b = i * 12;
-      if (meta[b + 10] <= 0.5) continue;
-      gl.uniform3f(uniforms.partOffset, meta[b], meta[b + 1], meta[b + 2]);
-      gl.uniform1f(uniforms.alpha, meta[b + 3]);
-      gl.uniform1f(uniforms.highlight, meta[b + 4]);
-      gl.drawElements(gl.TRIANGLES, meta[b + 6] | 0, gl.UNSIGNED_INT, (meta[b + 5] | 0) * 4);
-    }
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
-
-    rafId = requestAnimationFrame(drawFrame);
+  function flipCamera() {
+    state.flipped = !state.flipped;
+    if (!state.api || !state.ready) return;
+    state.api.getCameraLookAt((err, cam) => {
+      if (err || !cam) {
+        frameCameraForState(0.65);
+        return;
+      }
+      const dx = cam.position[0] - cam.target[0];
+      const dy = cam.position[1] - cam.target[1];
+      const dz = cam.position[2] - cam.target[2];
+      state.api.setCameraLookAt(
+        [cam.target[0] - dx, cam.target[1] - dy, cam.target[2] + dz],
+        cam.target,
+        0.65
+      );
+    });
   }
 
-  function startLoop() {
-    if (running || !ready) return;
-    running = true;
-    lastTime = 0;
-    rafId = requestAnimationFrame(drawFrame);
+  function resetView() {
+    stopPlayback();
+    state.flipped = false;
+    state.xray = false;
+    if (state.api && state.ready) state.api.setWireframe(false);
+    showAllParts(false);
+    updateModeButtons(state.explodePct >= 30 ? 'exploded' : 'assembled');
+    frameCameraForState(0.55);
   }
 
-  function stopLoop() {
-    running = false;
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = 0;
+  function selectPart(partId, opts = {}) {
+    state.selectedPart = partId;
+    renderChips();
+    renderInspector();
+
+    if (partId < 0) return;
+    const part = PARTS[partId];
+    if (opts.from3D) {
+      showToast(part.short);
+      return;
+    }
+
+    // When chosen from chips while assembled, gently open enough to reveal internal parts
+    if (state.ready && state.explodePct < 20 && partId !== 0 && partId !== 3 && partId !== 11) {
+      stopPlayback();
+      updateModeButtons('exploded');
+      seekToPercent(part.explodeAt || 65);
+      frameCameraForState(0.65);
+    } else if (state.ready && partId === 11 && !state.flipped && state.explodePct < 30) {
+      flipCamera();
+    }
+  }
+
+  function prefillDevis(part) {
+    const typeEl = document.getElementById('type');
+    const textEl = document.getElementById('problemText');
+    if (typeEl) typeEl.value = part.pick;
+    if (textEl) {
+      textEl.value = `${part.name} : `;
+      textEl.setCustomValidity('');
+    }
+    if (sectionEl.classList.contains('is-fullscreen')) toggleFullscreen(false);
+    const devis = document.getElementById('devis');
+    if (devis) {
+      devis.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => textEl && textEl.focus(), 420);
+    }
+  }
+
+  function renderChips() {
+    if (!chipsEl) return;
+    chipsEl.replaceChildren();
+    PARTS.forEach(part => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isHidden = state.hiddenParts.has(part.id) || (state.isolatedPart >= 0 && state.isolatedPart !== part.id);
+      btn.className = 'part-chip'
+        + (state.selectedPart === part.id ? ' active' : '')
+        + (isHidden ? ' is-hidden' : '');
+      btn.setAttribute('aria-pressed', String(state.selectedPart === part.id));
+      btn.innerHTML = `<span>${String(part.id + 1).padStart(2, '0')}</span>${part.short}`;
+      btn.addEventListener('click', () => selectPart(part.id));
+      chipsEl.appendChild(btn);
+    });
+  }
+
+  function renderInspector() {
+    if (!detailEl) return;
+    if (state.selectedPart < 0) {
+      detailEl.innerHTML = `
+        <div class="part-empty">
+          <span class="part-cat">12 composants détachables</span>
+          <h3>Cliquez une pièce du téléphone</h3>
+          <p>Faites pivoter ce vrai smartphone 3D, lancez le démontage animé ou sélectionnez un composant pour voir son rôle, l’isoler en 3D et connaître ses pannes fréquentes.</p>
+          <div class="part-quick-actions">
+            <button type="button" class="pill" data-quick="explode">Ouvrir en vue éclatée <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+            <button type="button" class="ghost" data-quick="play">Animer le démontage</button>
+          </div>
+        </div>`;
+      detailEl.querySelector('[data-quick="explode"]')?.addEventListener('click', () => setMode('exploded'));
+      detailEl.querySelector('[data-quick="play"]')?.addEventListener('click', () => togglePlayback());
+      return;
+    }
+
+    const part = PARTS[state.selectedPart];
+    const isIsolated = state.isolatedPart === part.id;
+    const isHidden = state.hiddenParts.has(part.id);
+    const faultsHtml = part.faults.map(f => `<li>${f}</li>`).join('');
+
+    detailEl.innerHTML = `
+      <article class="part-card">
+        <div class="part-head">
+          <span class="part-cat">${part.category}</span>
+          <span class="part-num">Composant ${String(part.id + 1).padStart(2, '0')} / ${PARTS.length}</span>
+        </div>
+        <h3>${part.name}</h3>
+
+        <div class="part-3d-actions">
+          <button type="button" class="part-3d-btn${isIsolated ? ' active' : ''}" data-part-action="isolate">
+            ${isIsolated ? 'Afficher tout le téléphone' : 'Isoler cette pièce en 3D'}
+          </button>
+          <button type="button" class="part-3d-btn${isHidden ? ' active' : ''}" data-part-action="toggle-hide">
+            ${isHidden ? 'Remettre la pièce' : 'Retirer cette pièce'}
+          </button>
+        </div>
+
+        <div class="part-block">
+          <h4>Définition</h4>
+          <p>${part.definition}</p>
+        </div>
+        <div class="part-block">
+          <h4>Pannes fréquentes</h4>
+          <ul class="fault-list">${faultsHtml}</ul>
+        </div>
+        <div class="part-block part-atelier">
+          <h4>Intervention à l’atelier</h4>
+          <p>${part.repair}</p>
+        </div>
+        <div class="part-cta-row">
+          <button type="button" class="pill" data-report-part>Signaler cette panne <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <button type="button" class="ghost" data-clear-part>Vue globale</button>
+        </div>
+      </article>`;
+
+    detailEl.querySelector('[data-part-action="isolate"]')?.addEventListener('click', () => toggleIsolatePart(part.id));
+    detailEl.querySelector('[data-part-action="toggle-hide"]')?.addEventListener('click', () => toggleHidePart(part.id));
+    detailEl.querySelector('[data-report-part]')?.addEventListener('click', () => prefillDevis(part));
+    detailEl.querySelector('[data-clear-part]')?.addEventListener('click', () => {
+      if (state.isolatedPart >= 0) showAllParts(true);
+      selectPart(-1);
+    });
   }
 
   function toggleFullscreen(force) {
-    const next = typeof force === 'boolean' ? force : !root.classList.contains('is-fullscreen');
-    root.classList.toggle('is-fullscreen', next);
+    const next = typeof force === 'boolean' ? force : !sectionEl.classList.contains('is-fullscreen');
+    sectionEl.classList.toggle('is-fullscreen', next);
     document.body.classList.toggle('explorer-lock', next);
-    const fsBtn = root.querySelector('[data-action="fullscreen"]');
-    if (fsBtn) {
-      fsBtn.setAttribute('aria-pressed', String(next));
-      fsBtn.setAttribute('aria-label', next ? 'Quitter le plein écran' : 'Plein écran');
-    }
-    requestAnimationFrame(resizeCanvas);
+    const fsBtn = sectionEl.querySelector('[data-action="fullscreen"]');
+    if (fsBtn) fsBtn.setAttribute('aria-pressed', String(next));
   }
 
-  function bindControls() {
-    const pointers = new Map();
-    let downX = 0;
-    let downY = 0;
-    let moved = false;
-    let pinchStartDist = 0;
+  function indexSceneGraph(root) {
+    state.partNodes.clear();
+    state.nodeToPart.clear();
+    PARTS.forEach(p => state.partNodes.set(p.id, new Set()));
 
-    function localCoords(e) {
-      const r = canvas.getBoundingClientRect();
-      return [e.clientX - r.left, e.clientY - r.top];
+    // Walk tree; container nodes at depth 4 are body, front_panel, back_cover.
+    // Their direct children (depth 5) are independent detachable subassemblies.
+    function assignSubtree(node, partId) {
+      if (!node) return;
+      state.nodeToPart.set(node.instanceID, partId);
+      if (node.children) node.children.forEach(child => assignSubtree(child, partId));
     }
 
-    function updateTooltip(partId, x, y) {
-      if (!tooltip) return;
-      if (partId >= 0 && partId < PARTS.length) {
-        tooltip.textContent = PARTS[partId].short;
-        tooltip.style.left = Math.min(Math.max(x, 60), canvas.clientWidth - 60) + 'px';
-        tooltip.style.top = Math.max(y - 18, 22) + 'px';
-        tooltip.hidden = false;
-        canvas.style.cursor = 'pointer';
-      } else {
-        tooltip.hidden = true;
-        canvas.style.cursor = pointers.size ? 'grabbing' : 'grab';
-      }
-    }
-
-    canvas.addEventListener('pointerdown', e => {
-      canvas.setPointerCapture(e.pointerId);
-      const [x, y] = localCoords(e);
-      pointers.set(e.pointerId, { x, y });
-      if (pointers.size === 1) {
-        downX = x;
-        downY = y;
-        moved = false;
-        wasm.pointer_down(x, y);
-        canvas.style.cursor = 'grabbing';
-        if (tooltip) tooltip.hidden = true;
-      } else if (pointers.size === 2) {
-        const pts = [...pointers.values()];
-        pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        wasm.pointer_up();
-      }
-    });
-
-    canvas.addEventListener('pointermove', e => {
-      if (!wasm) return;
-      const [x, y] = localCoords(e);
-      if (pointers.has(e.pointerId)) {
-        pointers.set(e.pointerId, { x, y });
-        if (pointers.size === 2) {
-          const pts = [...pointers.values()];
-          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-          if (pinchStartDist > 0) {
-            wasm.zoom_delta((pinchStartDist - dist) * 0.008);
-          }
-          pinchStartDist = dist;
-          moved = true;
+    function walk(node, depth) {
+      if (!node) return;
+      if (depth === 5 && node.type === 'MatrixTransform') {
+        const pid = resolvePartByName(node.name);
+        if (pid >= 0) {
+          state.partNodes.get(pid).add(node.instanceID);
+          assignSubtree(node, pid);
           return;
         }
-        if (Math.hypot(x - downX, y - downY) > 6) moved = true;
-        wasm.pointer_move(x, y, 1);
-      } else if (e.pointerType === 'mouse') {
-        const hit = wasm.pointer_move(x, y, 0);
-        hoveredPart = hit;
-        updateTooltip(hit, x, y);
       }
-    });
+      if (node.children) node.children.forEach(child => walk(child, depth + 1));
+    }
 
-    function endPointer(e) {
-      if (!wasm) return;
-      const [x, y] = localCoords(e);
-      const wasSingle = pointers.size === 1;
-      pointers.delete(e.pointerId);
-      if (pointers.size === 0) {
-        wasm.pointer_up();
-        pinchStartDist = 0;
-        if (wasSingle && !moved) {
-          const hit = wasm.pick_at(x, y);
-          if (hit >= 0) {
-            selectPartUI(hit, true);
-          } else if (activePart >= 0) {
-            selectPartUI(-1, false);
-          }
+    walk(root, 0);
+  }
+
+  function applyTitaniumFinish(api) {
+    api.getMaterialList((err, mats) => {
+      if (err || !mats) return;
+      mats.forEach(m => {
+        if (m.name === 'mat_color_body' && m.channels?.AlbedoPBR) {
+          m.channels.AlbedoPBR.color = [0.058, 0.062, 0.072];
+          if (m.channels.MetalnessPBR) m.channels.MetalnessPBR.factor = 0.72;
+          if (m.channels.RoughnessPBR) m.channels.RoughnessPBR.factor = 0.36;
+          api.setMaterial(m);
+        } else if (m.name === 'mat_color_housing' && m.channels?.AlbedoPBR) {
+          m.channels.AlbedoPBR.color = [0.095, 0.10, 0.115];
+          if (m.channels.MetalnessPBR) m.channels.MetalnessPBR.factor = 0.84;
+          if (m.channels.RoughnessPBR) m.channels.RoughnessPBR.factor = 0.28;
+          api.setMaterial(m);
+        } else if (m.name === 'mat_color_plastic' && m.channels?.AlbedoPBR) {
+          m.channels.AlbedoPBR.color = [0.045, 0.048, 0.056];
+          api.setMaterial(m);
         }
-        canvas.style.cursor = hoveredPart >= 0 ? 'pointer' : 'grab';
-      }
-    }
-
-    canvas.addEventListener('pointerup', endPointer);
-    canvas.addEventListener('pointercancel', endPointer);
-    canvas.addEventListener('pointerleave', () => {
-      hoveredPart = -1;
-      if (tooltip) tooltip.hidden = true;
-    });
-
-    canvas.addEventListener(
-      'wheel',
-      e => {
-        if (!wasm) return;
-        e.preventDefault();
-        wasm.zoom_delta(Math.sign(e.deltaY) * 0.16);
-      },
-      { passive: false }
-    );
-
-    canvas.addEventListener('keydown', e => {
-      if (!wasm) return;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); wasm.nudge_orbit(-0.18, 0); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); wasm.nudge_orbit(0.18, 0); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); wasm.nudge_orbit(0, 0.14); }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); wasm.nudge_orbit(0, -0.14); }
-      else if (e.key === '+' || e.key === '=') { e.preventDefault(); wasm.zoom_delta(-0.22); }
-      else if (e.key === '-') { e.preventDefault(); wasm.zoom_delta(0.22); }
-      else if (e.key === 'e' || e.key === 'E') { setMode(wasm.get_explode() > 0.5 ? 'assembled' : 'exploded'); }
-      else if (e.key === 'x' || e.key === 'X') { setMode('xray'); }
-      else if (e.key === 'r' || e.key === 'R') { resetExplorer(); }
-    });
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && root.classList.contains('is-fullscreen')) {
-        toggleFullscreen(false);
-      }
-    });
-
-    modeBtns.forEach(btn => {
-      btn.addEventListener('click', () => setMode(btn.dataset.mode));
-    });
-
-    slider?.addEventListener('input', () => {
-      if (!wasm) return;
-      const v = Number(slider.value) / 100;
-      wasm.set_explode(v);
-      updateModeUI(v, Boolean(wasm.get_xray()));
-    });
-
-    root.querySelector('[data-action="zoom-in"]')?.addEventListener('click', () => wasm?.zoom_delta(-0.3));
-    root.querySelector('[data-action="zoom-out"]')?.addEventListener('click', () => wasm?.zoom_delta(0.3));
-    root.querySelector('[data-action="flip"]')?.addEventListener('click', () => wasm?.flip_view());
-    root.querySelector('[data-action="reset"]')?.addEventListener('click', resetExplorer);
-    root.querySelector('[data-action="fullscreen"]')?.addEventListener('click', () => toggleFullscreen());
-
-    new ResizeObserver(() => requestAnimationFrame(resizeCanvas)).observe(stage);
-  }
-
-  function resetExplorer() {
-    if (!wasm) return;
-    wasm.reset_view();
-    activePart = -1;
-    updateModeUI(0.0, false);
-    renderPartDetail(-1);
-  }
-
-  async function initExplorer() {
-    if (ready || loading) return;
-    loading = true;
-    renderPartDetail(-1);
-
-    try {
-      gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' });
-      if (!gl) throw new Error('WebGL2 indisponible sur ce navigateur.');
-
-      const res = await fetch('assets/phone3d.wasm?v=15');
-      if (!res.ok) throw new Error('Module Rust 3D introuvable (' + res.status + ').');
-      const bytes = await res.arrayBuffer();
-      const { instance } = await WebAssembly.instantiate(bytes, {});
-      wasm = instance.exports;
-      wasm.init();
-      wasm.set_reduced_motion(matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0);
-
-      program = createProgram(gl, VERT_SRC, FRAG_SRC);
-      uniforms = {
-        viewProj: gl.getUniformLocation(program, 'uViewProj'),
-        partOffset: gl.getUniformLocation(program, 'uPartOffset'),
-        eyePos: gl.getUniformLocation(program, 'uEyePos'),
-        time: gl.getUniformLocation(program, 'uTime'),
-        alpha: gl.getUniformLocation(program, 'uAlpha'),
-        highlight: gl.getUniformLocation(program, 'uHighlight'),
-        texReady: gl.getUniformLocation(program, 'uTexReady'),
-        texScreen: gl.getUniformLocation(program, 'uTexScreen'),
-        texPcb: gl.getUniformLocation(program, 'uTexPcb'),
-        texBattery: gl.getUniformLocation(program, 'uTexBattery'),
-        texMagsafe: gl.getUniformLocation(program, 'uTexMagsafe')
-      };
-
-      const anisoExt =
-        gl.getExtension('EXT_texture_filter_anisotropic') ||
-        gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
-      const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
-
-      function bindSurfaceTexture(unit, url, readyIdx, fallbackRgba) {
-        const tex = gl.createTexture();
-        gl.activeTexture(gl.TEXTURE0 + unit);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(fallbackRgba));
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => {
-          if (!gl) return;
-          gl.activeTexture(gl.TEXTURE0 + unit);
-          gl.bindTexture(gl.TEXTURE_2D, tex);
-          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-          gl.generateMipmap(gl.TEXTURE_2D);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-          if (anisoExt && maxAniso > 1) {
-            gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
-          }
-          texReady[readyIdx] = 1;
-        };
-        img.src = url;
-      }
-
-      gl.useProgram(program);
-      bindSurfaceTexture(0, 'assets/tex-screen.webp?v=15', 0, [14, 15, 20, 255]);
-      bindSurfaceTexture(1, 'assets/tex-pcb.webp?v=15', 1, [20, 22, 26, 255]);
-      bindSurfaceTexture(2, 'assets/tex-battery.webp?v=15', 2, [18, 19, 22, 255]);
-      bindSurfaceTexture(3, 'assets/tex-magsafe.webp?v=15', 3, [22, 23, 27, 255]);
-      gl.uniform1i(uniforms.texScreen, 0);
-      gl.uniform1i(uniforms.texPcb, 1);
-      gl.uniform1i(uniforms.texBattery, 2);
-      gl.uniform1i(uniforms.texMagsafe, 3);
-
-      const mem = wasm.memory.buffer;
-      const verts = new Float32Array(mem, wasm.vertices_ptr(), wasm.vertices_len());
-      const idxs = new Uint32Array(mem, wasm.indices_ptr(), wasm.indices_len());
-
-      vao = gl.createVertexArray();
-      gl.bindVertexArray(vao);
-
-      const vbo = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-      gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
-
-      const stride = 14 * 4;
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
-      gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 3 * 4);
-      gl.enableVertexAttribArray(2);
-      gl.vertexAttribPointer(2, 2, gl.FLOAT, false, stride, 6 * 4);
-      gl.enableVertexAttribArray(3);
-      gl.vertexAttribPointer(3, 3, gl.FLOAT, false, stride, 8 * 4);
-      gl.enableVertexAttribArray(4);
-      gl.vertexAttribPointer(4, 3, gl.FLOAT, false, stride, 11 * 4);
-
-      const ebo = gl.createBuffer();
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxs, gl.STATIC_DRAW);
-
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthFunc(gl.LEQUAL);
-      gl.enable(gl.CULL_FACE);
-      gl.cullFace(gl.BACK);
-
-      resizeCanvas();
-      bindControls();
-      ready = true;
-      loading = false;
-      if (statusEl) statusEl.hidden = true;
-      startLoop();
-    } catch (err) {
-      loading = false;
-      if (statusEl) {
-        statusEl.textContent = 'Aperçu 3D indisponible sur cet appareil — utilisez la liste des composants à droite.';
-        statusEl.hidden = false;
-      }
-      console.error('OT404 3D init:', err);
-    }
-  }
-
-  // Expose tiny hook so page buttons ("Explorer le téléphone") can jump & focus cleanly
-  window.ot404Explorer = {
-    open(mode) {
-      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      initExplorer().then(() => {
-        if (mode) setMode(mode);
       });
+    });
+  }
+
+  function initSketchfab() {
+    if (state.initializing || state.ready) return;
+    if (typeof window.Sketchfab !== 'function') {
+      if (statusEl) {
+        statusEl.classList.add('is-error');
+        statusEl.innerHTML = '<span>Le lecteur 3D n’a pas pu se charger (vérifiez votre connexion).</span>';
+      }
+      return;
+    }
+
+    state.initializing = true;
+    const client = new window.Sketchfab('1.12.1', frameEl);
+
+    client.init(MODEL_UID, {
+      autostart: 1,
+      ui_infos: 0,
+      ui_stop: 0,
+      ui_watermark: 0,
+      ui_hint: 0,
+      ui_theme: 'dark',
+      success: function (api) {
+        state.api = api;
+        api.addEventListener('viewerready', function () {
+          state.ready = true;
+          api.pause();
+          api.setBackground({ color: [0.067, 0.067, 0.082] });
+          applyTitaniumFinish(api);
+
+          api.getSceneGraph((err, graph) => {
+            if (!err && graph) indexSceneGraph(graph);
+          });
+
+          api.addEventListener('click', function (info) {
+            if (!info || info.instanceID == null) return;
+            const pid = state.nodeToPart.get(info.instanceID);
+            if (typeof pid === 'number' && pid >= 0) {
+              selectPart(pid, { from3D: true });
+            }
+          }, { pick: 'fast' });
+
+          const startMode = state.pendingMode || 'assembled';
+          state.pendingMode = null;
+
+          if (startMode === 'exploded') {
+            setMode('exploded');
+          } else if (startMode === 'xray') {
+            setMode('xray');
+          } else {
+            // Clean assembled start frame
+            setSliderUI(0);
+            updateModeButtons('assembled');
+            api.seekTo(MIN_ANIM_TIME, () => {
+              api.play(() => {
+                setTimeout(() => {
+                  api.pause(() => {
+                    api.seekTo(MIN_ANIM_TIME);
+                    frameCameraForState(0);
+                    if (statusEl) statusEl.classList.add('is-ready');
+                  });
+                }, 90);
+              });
+            });
+            return;
+          }
+
+          if (statusEl) statusEl.classList.add('is-ready');
+        });
+        api.start();
+      },
+      error: function () {
+        state.initializing = false;
+        if (statusEl) {
+          statusEl.classList.add('is-error');
+          statusEl.textContent = 'Impossible d’initialiser la scène 3D pour le moment.';
+        }
+      }
+    });
+  }
+
+  // Bind UI controls
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!state.ready) {
+        state.pendingMode = btn.dataset.mode;
+        initSketchfab();
+      }
+      setMode(btn.dataset.mode);
+    });
+  });
+
+  if (playBtn) {
+    playBtn.addEventListener('click', () => {
+      if (!state.ready) initSketchfab();
+      else togglePlayback();
+    });
+  }
+
+  if (restoreBtn) {
+    restoreBtn.addEventListener('click', () => {
+      showAllParts(true);
+      showToast('Toutes les pièces réaffichées');
+    });
+  }
+
+  if (sliderEl) {
+    sliderEl.addEventListener('input', () => {
+      stopPlayback();
+      const val = Number(sliderEl.value);
+      updateModeButtons(state.xray ? 'xray' : (val >= 15 ? 'exploded' : 'assembled'));
+      seekToPercent(val);
+    });
+  }
+
+  sectionEl.querySelector('[data-action="zoom-in"]')?.addEventListener('click', () => zoomCamera(0.78));
+  sectionEl.querySelector('[data-action="zoom-out"]')?.addEventListener('click', () => zoomCamera(1.26));
+  sectionEl.querySelector('[data-action="flip"]')?.addEventListener('click', () => flipCamera());
+  sectionEl.querySelector('[data-action="reset"]')?.addEventListener('click', () => resetView());
+  sectionEl.querySelector('[data-action="fullscreen"]')?.addEventListener('click', () => toggleFullscreen());
+
+  document.addEventListener('keydown', e => {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === 'Escape' && sectionEl.classList.contains('is-fullscreen')) {
+      toggleFullscreen(false);
+    } else if ((e.key === 'r' || e.key === 'R') && sectionEl.getBoundingClientRect().top < window.innerHeight && sectionEl.getBoundingClientRect().bottom > 0) {
+      resetView();
+    }
+  });
+
+  // Render initial chips & inspector immediately (no waiting for 3D network)
+  renderChips();
+  renderInspector();
+
+  // Public hook used by gallery & links
+  window.ot404Explorer = {
+    open(mode = 'exploded') {
+      sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (state.ready) {
+        setMode(mode);
+      } else {
+        state.pendingMode = mode;
+        initSketchfab();
+      }
     },
-    select(partId) {
-      initExplorer().then(() => selectPartUI(partId, true));
+    selectPart(id) {
+      selectPart(id);
+    },
+    setMode(mode) {
+      setMode(mode);
+    },
+    getState() {
+      return {
+        ready: state.ready,
+        mode: state.mode,
+        explodePct: state.explodePct,
+        selectedPart: state.selectedPart,
+        isolatedPart: state.isolatedPart,
+        hiddenCount: state.hiddenParts.size,
+        indexedNodes: state.nodeToPart.size
+      };
     }
   };
 
+  // Lazy-init when scrolling near the 3D section (or immediately if already visible)
   if ('IntersectionObserver' in window) {
-    const vis = new IntersectionObserver(
+    const io = new IntersectionObserver(
       entries => {
-        const entry = entries[0];
-        if (!entry) return;
-        if (entry.isIntersecting) {
-          initExplorer();
-          startLoop();
-        } else if (!root.classList.contains('is-fullscreen')) {
-          stopLoop();
+        if (entries.some(e => e.isIntersecting)) {
+          io.disconnect();
+          initSketchfab();
         }
       },
-      { rootMargin: '220px 0px' }
+      { rootMargin: '500px 0px' }
     );
-    vis.observe(root);
+    io.observe(sectionEl);
   } else {
-    initExplorer();
+    initSketchfab();
   }
 })();

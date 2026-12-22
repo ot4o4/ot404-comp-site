@@ -1,10 +1,9 @@
-const version = 'ot404-v15';
+const version = 'ot404-v16';
 const files = [
-  './','./404.html','./styles.css?v=15','./script.js?v=15','./favicon.svg?v=15',
-  './manifest.webmanifest?v=15','./assets/phone3d.js?v=15','./assets/phone3d.wasm?v=15',
-  './assets/tex-screen.webp?v=15','./assets/tex-pcb.webp?v=15','./assets/tex-battery.webp?v=15','./assets/tex-magsafe.webp?v=15',
+  './','./404.html','./styles.css?v=16','./script.js?v=16','./favicon.svg?v=16',
+  './manifest.webmanifest?v=16','./assets/phone3d.js?v=16',
   './assets/logo-ot404comp.png','./assets/fonts/ot404-trap.woff2','./assets/fonts/dm-sans-latin.woff2',
-  './assets/apple-touch-icon.png?v=15','./assets/portrait.webp?v=15','./assets/circuit-board-ot404.jpg',
+  './assets/apple-touch-icon.png?v=16','./assets/portrait.webp?v=16','./assets/circuit-board-ot404.jpg',
   './assets/products/web/iphone-pro-black-warm.jpg','./assets/technicien-ot404.jpg','./assets/poster-microsoudure.jpg'
 ];
 const allowed = new Set(files.map(path => new URL(path,self.registration.scope).href));
