@@ -247,6 +247,11 @@ uniform vec3 uEyePos;
 uniform float uTime;
 uniform float uAlpha;
 uniform float uHighlight;
+uniform vec4 uTexReady;
+uniform sampler2D uTexScreen;
+uniform sampler2D uTexPcb;
+uniform sampler2D uTexBattery;
+uniform sampler2D uTexMagsafe;
 
 out vec4 fragColor;
 
@@ -256,21 +261,39 @@ float hash21(vec2 p) {
   return fract(p.x * p.y);
 }
 
+vec3 srgbToLinear(vec3 c) {
+  return pow(max(c, vec3(0.0)), vec3(2.2));
+}
+
+// Derive subtle real-time micro-surface normal relief from photographic texture luminance
+vec3 perturbNormalFromHeight(vec3 N, vec3 pos, float height, float strength) {
+  vec3 dpdx = dFdx(pos);
+  vec3 dpdy = dFdy(pos);
+  float dhdx = dFdx(height);
+  float dhdy = dFdy(height);
+  vec3 r1 = cross(dpdy, N);
+  vec3 r2 = cross(N, dpdx);
+  float det = dot(dpdx, r1);
+  if (abs(det) < 1e-7) return N;
+  vec3 surfGrad = sign(det) * (dhdx * r1 + dhdy * r2);
+  return normalize(abs(det) * N - surfGrad * strength);
+}
+
 vec3 studioEnv(vec3 R, float rough) {
   float y = clamp(R.y * 0.5 + 0.5, 0.0, 1.0);
-  vec3 floorCol = vec3(0.05, 0.05, 0.06);
-  vec3 horizCol = vec3(0.26, 0.24, 0.23);
-  vec3 skyCol = vec3(0.11, 0.12, 0.14);
+  vec3 floorCol = vec3(0.04, 0.04, 0.05);
+  vec3 horizCol = vec3(0.28, 0.27, 0.26);
+  vec3 skyCol = vec3(0.12, 0.13, 0.16);
   vec3 env = mix(floorCol, horizCol, smoothstep(0.18, 0.50, y));
   env = mix(env, skyCol, smoothstep(0.50, 0.92, y));
 
-  // Soft studio lightboxes
-  float box1 = smoothstep(0.55 - rough * 0.3, 0.92, dot(R, normalize(vec3(0.65, 0.65, 0.45))));
-  float box2 = smoothstep(0.60 - rough * 0.3, 0.94, dot(R, normalize(vec3(-0.75, 0.25, 0.55))));
-  float box3 = smoothstep(0.62 - rough * 0.28, 0.95, dot(R, normalize(vec3(0.1, 0.4, -0.9))));
-  env += vec3(1.0, 0.86, 0.74) * box1 * (0.95 - rough * 0.55);
-  env += vec3(0.76, 0.84, 0.98) * box2 * (0.65 - rough * 0.35);
-  env += vec3(0.95, 0.62, 0.42) * box3 * (0.55 - rough * 0.30);
+  // Crisp studio softboxes for authentic titanium & glass reflections
+  float box1 = smoothstep(0.54 - rough * 0.30, 0.92, dot(R, normalize(vec3(0.65, 0.65, 0.45))));
+  float box2 = smoothstep(0.58 - rough * 0.30, 0.94, dot(R, normalize(vec3(-0.75, 0.25, 0.55))));
+  float box3 = smoothstep(0.60 - rough * 0.28, 0.95, dot(R, normalize(vec3(0.1, 0.4, -0.9))));
+  env += vec3(1.00, 0.92, 0.84) * box1 * (1.05 - rough * 0.58);
+  env += vec3(0.80, 0.88, 1.00) * box2 * (0.72 - rough * 0.38);
+  env += vec3(0.98, 0.68, 0.48) * box3 * (0.62 - rough * 0.32);
   return env;
 }
 
@@ -286,65 +309,55 @@ void main() {
   float flag = vMat.z;
   vec3 emissive = vec3(0.0);
 
-  // 1: Active OLED smartphone display (sleek dark obsidian + curved titanium/copper light ribbon + crisp minimal lockscreen)
+  // 1: Active OLED smartphone display (Nano Banana photorealistic wallpaper + glass optics)
   if (flag > 0.5 && flag < 1.5) {
-    vec2 p = vUv; // 0..1 across OLED screen
-    vec3 bg = mix(vec3(0.012, 0.013, 0.018), vec3(0.032, 0.025, 0.030), p.y);
+    vec2 p = clamp(vUv, 0.001, 0.999);
+    vec3 fallbackBg = mix(vec3(0.012, 0.013, 0.018), vec3(0.032, 0.025, 0.030), p.y);
+    vec3 texLin = srgbToLinear(texture(uTexScreen, p).rgb);
+    vec3 oledImg = mix(fallbackBg, texLin * 1.08, uTexReady.x);
 
-    // Sculpted S-curve titanium + warm OT404 copper silk wallpaper (inspired by flagship Pro display)
-    float s1 = p.x - 0.5 + 0.24 * sin(p.y * 4.4 - 0.5);
-    float s2 = p.x - 0.5 - 0.20 * cos(p.y * 3.6 + 0.4);
-    float ribbon1 = exp(-pow(s1 * 6.5, 2.0)) * smoothstep(0.06, 0.35, p.y) * smoothstep(0.96, 0.58, p.y);
-    float ribbon2 = exp(-pow(s2 * 7.8, 2.0)) * smoothstep(0.08, 0.42, p.y) * smoothstep(0.92, 0.52, p.y);
-    float core = exp(-length((p - vec2(0.50, 0.44)) * vec2(2.1, 1.25)) * 3.4);
+    // Subtle crisp flagship lockscreen micro-UI (bottom home bar + top-right signal/battery)
+    float homeBar = 1.0 - smoothstep(0.0, 0.004, max(abs(p.x - 0.5) - 0.16, abs(p.y - 0.026) - 0.0032));
+    float batt = 1.0 - smoothstep(0.0, 0.003, max(abs(p.x - 0.855) - 0.032, abs(p.y - 0.958) - 0.0068));
+    float sig1 = 1.0 - smoothstep(0.0, 0.002, max(abs(p.x - 0.765) - 0.0045, abs(p.y - 0.954) - 0.0038));
+    float sig2 = 1.0 - smoothstep(0.0, 0.002, max(abs(p.x - 0.782) - 0.0045, abs(p.y - 0.956) - 0.0058));
+    float sig3 = 1.0 - smoothstep(0.0, 0.002, max(abs(p.x - 0.799) - 0.0045, abs(p.y - 0.958) - 0.0078));
 
-    bg += vec3(0.96, 0.38, 0.10) * ribbon1 * 0.42;
-    bg += vec3(0.45, 0.14, 0.12) * ribbon2 * 0.34;
-    bg += vec3(1.00, 0.58, 0.28) * core * 0.18;
+    emissive = oledImg * 0.92;
+    emissive += vec3(0.95, 0.95, 0.96) * homeBar * 0.58;
+    emissive += vec3(0.92, 0.92, 0.95) * (batt * 0.40 + (sig1 + sig2 + sig3) * 0.34);
 
-    // Subtle crisp lockscreen elements: slim white home indicator, delicate status bar & minimalist lock ring
-    float homeBar = 1.0 - smoothstep(0.0, 0.004, max(abs(p.x - 0.5) - 0.16, abs(p.y - 0.026) - 0.0035));
-    float batt = 1.0 - smoothstep(0.0, 0.003, max(abs(p.x - 0.855) - 0.032, abs(p.y - 0.958) - 0.007));
-    float sig1 = 1.0 - smoothstep(0.0, 0.002, max(abs(p.x - 0.765) - 0.005, abs(p.y - 0.954) - 0.004));
-    float sig2 = 1.0 - smoothstep(0.0, 0.002, max(abs(p.x - 0.782) - 0.005, abs(p.y - 0.956) - 0.006));
-    float sig3 = 1.0 - smoothstep(0.0, 0.002, max(abs(p.x - 0.799) - 0.005, abs(p.y - 0.958) - 0.008));
-
-    // Minimalist OT404 diagnostic arc reticle centered gracefully below Dynamic Island
-    vec2 cp = (p - vec2(0.5, 0.69)) * vec2(1.0, 2.02);
-    float cd = length(cp);
-    float ringOuter = 1.0 - smoothstep(0.0, 0.006, abs(cd - 0.135));
-    float ringInner = (1.0 - smoothstep(0.0, 0.004, abs(cd - 0.078))) * 0.45;
-    float dotCenter = 1.0 - smoothstep(0.012, 0.018, cd);
-
-    emissive = bg;
-    emissive += vec3(0.95, 0.94, 0.92) * homeBar * 0.62;
-    emissive += vec3(0.90, 0.90, 0.92) * (batt * 0.42 + (sig1 + sig2 + sig3) * 0.36);
-    emissive += vec3(1.0, 0.52, 0.22) * (ringOuter * 0.42 + ringInner * 0.35 + dotCenter * 0.65);
-
-    baseColor = vec3(0.018, 0.019, 0.024);
-    roughness = 0.05;
-    metallic = 0.06;
+    baseColor = vec3(0.015, 0.016, 0.020);
+    roughness = 0.04;
+    metallic = 0.08;
   }
-  // 2: Logic board PCB micro-traces & golden vias
+  // 2: Logic board PCB (Nano Banana photorealistic black flagship PCB + smart metallic/roughness & bump)
   else if (flag > 1.5 && flag < 2.5) {
-    vec2 g = vLocalPos.xy * 56.0;
-    float traceX = smoothstep(0.86, 0.96, abs(sin(g.x * 3.14159)));
-    float traceY = smoothstep(0.88, 0.97, abs(sin(g.y * 3.14159)));
-    float busMask = step(0.45, fract(floor(g.x * 0.25) * 0.37 + floor(g.y * 0.25) * 0.21));
-    float trace = max(traceX * busMask, traceY * (1.0 - busMask)) * 0.55;
-    vec2 cell = fract(g * 0.5) - 0.5;
-    float via = 1.0 - smoothstep(0.10, 0.17, length(cell));
-    float viaMask = step(0.74, hash21(floor(g * 0.5)));
-    float goldBit = clamp(trace * 0.45 + via * viaMask, 0.0, 1.0);
-    baseColor = mix(baseColor, vec3(0.72, 0.56, 0.22), goldBit * 0.65);
-    metallic = mix(metallic, 0.85, goldBit * 0.7);
-    roughness = mix(roughness, 0.22, goldBit * 0.6);
+    vec2 uv = clamp(vUv, 0.002, 0.998);
+    vec3 texSrgb = texture(uTexPcb, uv).rgb;
+    vec3 texLin = srgbToLinear(texSrgb);
+    float lum = dot(texSrgb, vec3(0.299, 0.587, 0.114));
+    float sat = max(texSrgb.r, max(texSrgb.g, texSrgb.b)) - min(texSrgb.r, min(texSrgb.g, texSrgb.b));
+
+    // Silver EMI shields: high luminance, low saturation -> metallic brushed steel
+    float isShield = smoothstep(0.46, 0.68, lum) * (1.0 - smoothstep(0.12, 0.28, sat));
+    // Gold pins & amber Kapton flex: warm hue
+    float isWarm = smoothstep(0.10, 0.24, texSrgb.r - texSrgb.b) * smoothstep(0.22, 0.45, lum);
+
+    baseColor = mix(baseColor, texLin * 1.15, uTexReady.y);
+    metallic = mix(metallic, clamp(0.14 + isShield * 0.78 + isWarm * 0.46, 0.10, 0.92), uTexReady.y);
+    roughness = mix(roughness, clamp(0.48 - isShield * 0.26 - isWarm * 0.18, 0.18, 0.58), uTexReady.y);
+
+    if (uTexReady.y > 0.5) {
+      N = perturbNormalFromHeight(N, vWorldPos, lum, 0.016);
+      NdotV = max(dot(N, V), 0.001);
+    }
   }
-  // 3: Brushed titanium frame anisotropy
+  // 3: Brushed dark titanium frame anisotropy
   else if (flag > 2.5 && flag < 3.5) {
-    float grain = sin(vLocalPos.y * 420.0 + vLocalPos.x * 90.0) * 0.5 + 0.5;
-    baseColor *= 0.92 + grain * 0.14;
-    roughness = clamp(roughness + (grain - 0.5) * 0.08, 0.15, 0.55);
+    float grain = sin(vLocalPos.y * 460.0 + vLocalPos.x * 110.0) * 0.5 + 0.5;
+    baseColor *= 0.91 + grain * 0.16;
+    roughness = clamp(roughness + (grain - 0.5) * 0.07, 0.14, 0.48);
   }
   // 4: Sapphire camera lens optical AR coating
   else if (flag > 3.5 && flag < 4.5) {
@@ -352,34 +365,70 @@ void main() {
     float iris = smoothstep(0.16, 0.20, r) - smoothstep(0.32, 0.36, r);
     float ring2 = smoothstep(0.56, 0.60, r) - smoothstep(0.68, 0.72, r);
     float arShift = pow(1.0 - NdotV, 2.2);
-    baseColor = vec3(0.02, 0.03, 0.06) + vec3(0.06, 0.10, 0.24) * (iris + ring2 * 0.6);
-    emissive += mix(vec3(0.08, 0.22, 0.52), vec3(0.32, 0.12, 0.48), r) * arShift * 0.42;
-    roughness = 0.04;
-    metallic = 0.20;
+    baseColor = vec3(0.018, 0.025, 0.055) + vec3(0.06, 0.11, 0.26) * (iris + ring2 * 0.65);
+    emissive += mix(vec3(0.09, 0.24, 0.58), vec3(0.36, 0.14, 0.52), r) * arShift * 0.48;
+    roughness = 0.035;
+    metallic = 0.22;
   }
   // 5: MagSafe concentric wound copper coil
   else if (flag > 4.5 && flag < 5.5) {
-    float rings = sin(vUv.y * 78.0) * 0.5 + 0.5;
-    baseColor = mix(vec3(0.55, 0.28, 0.11), vec3(0.92, 0.56, 0.24), rings);
-    metallic = 0.92;
-    roughness = 0.20 + (1.0 - rings) * 0.16;
+    float rings = sin(vUv.y * 84.0) * 0.5 + 0.5;
+    baseColor = mix(vec3(0.52, 0.26, 0.10), vec3(0.94, 0.58, 0.26), rings);
+    metallic = 0.93;
+    roughness = 0.18 + (1.0 - rings) * 0.16;
   }
-  // 6: Frosted matte titanium back glass
+  // 6: Frosted Space Black titanium back glass
   else if (flag > 5.5 && flag < 6.5) {
-    float frost = hash21(floor(vUv * 260.0));
-    baseColor *= 0.94 + frost * 0.10;
-    // Subtle minimalist OT404 center geometric mark on rear glass
+    float frost = hash21(floor(vUv * 320.0));
+    baseColor *= 0.93 + frost * 0.12;
     vec2 c = (vUv - vec2(0.5, 0.50)) * vec2(1.0, 2.05);
     float d = length(c);
-    float ring = (1.0 - smoothstep(0.108, 0.115, d)) * smoothstep(0.082, 0.089, d);
-    baseColor = mix(baseColor, vec3(0.32, 0.33, 0.36), ring * 0.55);
-    roughness = mix(roughness, 0.08, ring * 0.8);
+    float ring = (1.0 - smoothstep(0.104, 0.111, d)) * smoothstep(0.080, 0.087, d);
+    baseColor = mix(baseColor, vec3(0.26, 0.27, 0.30), ring * 0.62);
+    roughness = mix(roughness, 0.06, ring * 0.85);
   }
-  // 7: Battery pouch technical band
+  // 7: Battery pouch (Nano Banana photorealistic matte black Li-ion cell)
   else if (flag > 6.5 && flag < 7.5) {
-    float border = smoothstep(0.45, 0.48, abs(vUv.x - 0.5)) + smoothstep(0.46, 0.49, abs(vUv.y - 0.5));
-    float stripe = step(0.46, vUv.y) * step(vUv.y, 0.54) * step(0.18, vUv.x) * step(vUv.x, 0.82);
-    baseColor = mix(baseColor, vec3(0.16, 0.16, 0.18), clamp(border * 0.5 + stripe * 0.35, 0.0, 1.0));
+    vec2 uv = clamp(vUv, 0.002, 0.998);
+    vec3 texSrgb = texture(uTexBattery, uv).rgb;
+    vec3 texLin = srgbToLinear(texSrgb);
+    float lum = dot(texSrgb, vec3(0.299, 0.587, 0.114));
+    float isKapton = smoothstep(0.12, 0.28, texSrgb.r - texSrgb.b);
+
+    baseColor = mix(baseColor, texLin * 1.25, uTexReady.z);
+    metallic = mix(metallic, clamp(0.16 + isKapton * 0.32 + lum * 0.18, 0.12, 0.52), uTexReady.z);
+    roughness = mix(roughness, clamp(0.46 - isKapton * 0.18, 0.24, 0.56), uTexReady.z);
+    if (uTexReady.z > 0.5) {
+      N = perturbNormalFromHeight(N, vWorldPos, lum, 0.009);
+      NdotV = max(dot(N, V), 0.001);
+    }
+  }
+  // 8: Inner Rear Glass & MagSafe graphite thermal assembly (Nano Banana macro texture)
+  else if (flag > 7.5 && flag < 8.5) {
+    vec2 uv = clamp(vUv, 0.002, 0.998);
+    vec3 texSrgb = texture(uTexMagsafe, uv).rgb;
+    vec3 texLin = srgbToLinear(texSrgb);
+    float lum = dot(texSrgb, vec3(0.299, 0.587, 0.114));
+    float isCopper = smoothstep(0.10, 0.26, texSrgb.r - texSrgb.b);
+    float isMetal = smoothstep(0.44, 0.68, lum);
+
+    baseColor = mix(baseColor, texLin * 1.18, uTexReady.w);
+    metallic = mix(metallic, clamp(0.20 + isCopper * 0.65 + isMetal * 0.55, 0.16, 0.90), uTexReady.w);
+    roughness = mix(roughness, clamp(0.44 - isCopper * 0.20 - isMetal * 0.18, 0.18, 0.54), uTexReady.w);
+    if (uTexReady.w > 0.5) {
+      N = perturbNormalFromHeight(N, vWorldPos, lum, 0.012);
+      NdotV = max(dot(N, V), 0.001);
+    }
+  }
+  // 9: Rear of OLED Display — dark copper-graphite thermal dissipation foil
+  else if (flag > 8.5 && flag < 9.5) {
+    float grain = hash21(floor(vUv * 220.0));
+    float seam = smoothstep(0.42, 0.45, abs(vUv.x - 0.5)) + smoothstep(0.44, 0.47, abs(vUv.y - 0.5));
+    vec3 graphite = vec3(0.08, 0.082, 0.092) * (0.92 + grain * 0.16);
+    vec3 copperEdge = vec3(0.58, 0.32, 0.16);
+    baseColor = mix(graphite, copperEdge, clamp(seam * 0.65, 0.0, 0.85));
+    metallic = mix(0.42, 0.86, clamp(seam, 0.0, 1.0));
+    roughness = mix(0.38, 0.24, clamp(seam, 0.0, 1.0));
   }
 
   // Lighting (3 studio lights + studio reflection)
@@ -420,13 +469,13 @@ void main() {
 
   vec3 color = baseColor * diffuse * 0.78 + specular * 0.55 + ambient + emissive;
 
-  // Interactive OT404 orange rim highlight on hover / selection
+  // Interactive OT404 orange rim highlight on hover / selection (keeps dark photographic textures crisp)
   if (uHighlight > 0.005) {
     float pulse = 0.88 + 0.12 * sin(uTime * 4.2);
-    float rim = pow(1.0 - NdotV, 2.0);
-    vec3 accent = vec3(1.0, 0.46, 0.14);
-    color = mix(color, color * 1.18 + accent * 0.16, uHighlight * 0.55);
-    color += accent * rim * uHighlight * pulse * 0.95;
+    float rim = pow(1.0 - NdotV, 2.2);
+    vec3 accent = vec3(1.0, 0.44, 0.12);
+    color = color * (1.0 + 0.12 * uHighlight) + accent * 0.022 * uHighlight;
+    color += accent * rim * uHighlight * pulse * 1.15;
   }
 
   // X-Ray glass Fresnel boost so translucent shells stay crisply readable
@@ -487,6 +536,7 @@ void main() {
   let program = null;
   let vao = null;
   let uniforms = null;
+  let texReady = [0, 0, 0, 0];
   let running = false;
   let loading = false;
   let ready = false;
@@ -657,6 +707,7 @@ void main() {
     gl.uniformMatrix4fv(uniforms.viewProj, false, cam.subarray(0, 16));
     gl.uniform3f(uniforms.eyePos, cam[16], cam[17], cam[18]);
     gl.uniform1f(uniforms.time, cam[19]);
+    gl.uniform4f(uniforms.texReady, texReady[0], texReady[1], texReady[2], texReady[3]);
 
     // Pass 1: Opaque components
     gl.disable(gl.BLEND);
@@ -874,7 +925,7 @@ void main() {
       gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' });
       if (!gl) throw new Error('WebGL2 indisponible sur ce navigateur.');
 
-      const res = await fetch('assets/phone3d.wasm?v=14');
+      const res = await fetch('assets/phone3d.wasm?v=15');
       if (!res.ok) throw new Error('Module Rust 3D introuvable (' + res.status + ').');
       const bytes = await res.arrayBuffer();
       const { instance } = await WebAssembly.instantiate(bytes, {});
@@ -889,8 +940,57 @@ void main() {
         eyePos: gl.getUniformLocation(program, 'uEyePos'),
         time: gl.getUniformLocation(program, 'uTime'),
         alpha: gl.getUniformLocation(program, 'uAlpha'),
-        highlight: gl.getUniformLocation(program, 'uHighlight')
+        highlight: gl.getUniformLocation(program, 'uHighlight'),
+        texReady: gl.getUniformLocation(program, 'uTexReady'),
+        texScreen: gl.getUniformLocation(program, 'uTexScreen'),
+        texPcb: gl.getUniformLocation(program, 'uTexPcb'),
+        texBattery: gl.getUniformLocation(program, 'uTexBattery'),
+        texMagsafe: gl.getUniformLocation(program, 'uTexMagsafe')
       };
+
+      const anisoExt =
+        gl.getExtension('EXT_texture_filter_anisotropic') ||
+        gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+      const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
+
+      function bindSurfaceTexture(unit, url, readyIdx, fallbackRgba) {
+        const tex = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(fallbackRgba));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (!gl) return;
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          if (anisoExt && maxAniso > 1) {
+            gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+          }
+          texReady[readyIdx] = 1;
+        };
+        img.src = url;
+      }
+
+      gl.useProgram(program);
+      bindSurfaceTexture(0, 'assets/tex-screen.webp?v=15', 0, [14, 15, 20, 255]);
+      bindSurfaceTexture(1, 'assets/tex-pcb.webp?v=15', 1, [20, 22, 26, 255]);
+      bindSurfaceTexture(2, 'assets/tex-battery.webp?v=15', 2, [18, 19, 22, 255]);
+      bindSurfaceTexture(3, 'assets/tex-magsafe.webp?v=15', 3, [22, 23, 27, 255]);
+      gl.uniform1i(uniforms.texScreen, 0);
+      gl.uniform1i(uniforms.texPcb, 1);
+      gl.uniform1i(uniforms.texBattery, 2);
+      gl.uniform1i(uniforms.texMagsafe, 3);
 
       const mem = wasm.memory.buffer;
       const verts = new Float32Array(mem, wasm.vertices_ptr(), wasm.vertices_len());

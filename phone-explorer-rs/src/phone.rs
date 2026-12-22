@@ -25,31 +25,34 @@ const PHONE_R: f32 = 0.115;
 pub fn build_smartphone(mb: &mut MeshBuilder) -> Vec<PartSpec> {
     let mut parts = Vec::with_capacity(PART_COUNT);
 
-    // Shared realistic materials (flag: 0=std, 1=OLED screen, 2=PCB traces, 3=brushed titanium,
-    // 4=sapphire lens, 5=MagSafe copper coil, 6=frosted back glass, 7=battery pouch)
-    let m_titanium = Material::new(0.42, 0.41, 0.40, 0.90, 0.28, 3.0);
-    let m_titanium_dark = Material::new(0.18, 0.18, 0.19, 0.85, 0.36, 3.0);
-    let m_titanium_in = Material::new(0.13, 0.13, 0.14, 0.72, 0.46, 0.0);
-    let m_antenna = Material::new(0.24, 0.24, 0.25, 0.10, 0.60, 0.0);
-    let m_glass_bezel = Material::new(0.03, 0.03, 0.035, 0.12, 0.08, 0.0);
-    let m_oled = Material::new(0.05, 0.05, 0.06, 0.08, 0.06, 1.0);
-    let m_copper = Material::new(0.76, 0.44, 0.22, 0.88, 0.26, 0.0);
-    let m_copper_coil = Material::new(0.84, 0.48, 0.20, 0.90, 0.24, 5.0);
-    let m_gold = Material::new(0.92, 0.74, 0.28, 0.94, 0.20, 0.0);
-    let m_pcb = Material::new(0.06, 0.15, 0.12, 0.18, 0.34, 2.0);
-    let m_chip = Material::new(0.07, 0.07, 0.08, 0.22, 0.32, 0.0);
-    let m_pmic = Material::new(0.14, 0.11, 0.09, 0.35, 0.26, 0.0);
-    let m_shield = Material::new(0.68, 0.70, 0.73, 0.92, 0.22, 0.0);
-    let m_flex = Material::new(0.10, 0.09, 0.08, 0.25, 0.48, 0.0);
-    let m_battery = Material::new(0.08, 0.08, 0.09, 0.15, 0.52, 7.0);
-    let m_pull_tab = Material::new(0.88, 0.88, 0.86, 0.04, 0.70, 0.0);
-    let m_lens_glass = Material::new(0.04, 0.06, 0.12, 0.25, 0.05, 4.0);
-    let m_lidar = Material::new(0.05, 0.04, 0.06, 0.20, 0.12, 0.0);
-    let m_flash = Material::new(0.95, 0.90, 0.76, 0.15, 0.18, 0.0);
-    let m_steel = Material::new(0.56, 0.58, 0.61, 0.88, 0.26, 0.0);
-    let m_acoustic = Material::new(0.14, 0.14, 0.15, 0.20, 0.62, 0.0);
-    let m_back_glass = Material::new(0.14, 0.145, 0.16, 0.28, 0.24, 6.0);
-    let m_magnet = Material::new(0.32, 0.33, 0.35, 0.65, 0.38, 0.0);
+    // Shared realistic materials (flag: 0=std, 1=OLED screen tex, 2=PCB macro tex, 3=brushed dark titanium,
+    // 4=sapphire lens, 5=MagSafe copper coil, 6=frosted dark titanium back glass, 7=battery pouch tex,
+    // 8=MagSafe & graphite rear interior tex, 9=display rear copper-graphite thermal foil)
+    let m_titanium = Material::new(0.28, 0.285, 0.30, 0.92, 0.24, 3.0);
+    let m_titanium_dark = Material::new(0.14, 0.145, 0.16, 0.88, 0.32, 3.0);
+    let m_titanium_in = Material::new(0.09, 0.095, 0.105, 0.76, 0.42, 0.0);
+    let m_antenna = Material::new(0.19, 0.195, 0.21, 0.10, 0.58, 0.0);
+    let m_glass_bezel = Material::new(0.025, 0.026, 0.030, 0.14, 0.06, 0.0);
+    let m_oled = Material::new(0.04, 0.04, 0.05, 0.08, 0.05, 1.0);
+    let m_display_back = Material::new(0.18, 0.13, 0.10, 0.72, 0.34, 9.0);
+    let m_copper = Material::new(0.80, 0.46, 0.22, 0.90, 0.24, 0.0);
+    let m_copper_coil = Material::new(0.86, 0.50, 0.22, 0.92, 0.22, 5.0);
+    let m_kapton = Material::new(0.76, 0.38, 0.10, 0.38, 0.28, 0.0);
+    let m_gold = Material::new(0.94, 0.76, 0.30, 0.95, 0.18, 0.0);
+    let m_pcb = Material::new(0.075, 0.078, 0.088, 0.28, 0.34, 2.0);
+    let m_chip = Material::new(0.055, 0.058, 0.066, 0.26, 0.28, 0.0);
+    let m_pmic = Material::new(0.11, 0.095, 0.085, 0.38, 0.24, 0.0);
+    let m_shield = Material::new(0.74, 0.76, 0.79, 0.94, 0.20, 0.0);
+    let m_flex = Material::new(0.08, 0.075, 0.07, 0.28, 0.44, 0.0);
+    let m_battery = Material::new(0.07, 0.072, 0.08, 0.18, 0.46, 7.0);
+    let m_pull_tab = Material::new(0.86, 0.86, 0.84, 0.04, 0.68, 0.0);
+    let m_lens_glass = Material::new(0.03, 0.05, 0.11, 0.26, 0.04, 4.0);
+    let m_lidar = Material::new(0.04, 0.035, 0.055, 0.22, 0.10, 0.0);
+    let m_flash = Material::new(0.96, 0.91, 0.78, 0.15, 0.16, 0.0);
+    let m_steel = Material::new(0.62, 0.64, 0.68, 0.90, 0.24, 0.0);
+    let m_acoustic = Material::new(0.11, 0.11, 0.125, 0.22, 0.58, 0.0);
+    let m_back_glass = Material::new(0.11, 0.115, 0.13, 0.30, 0.22, 6.0);
+    let m_back_inner = Material::new(0.12, 0.125, 0.14, 0.32, 0.36, 8.0);
 
     // =========================================================================
     // 0. ÉCRAN OLED & VITRE TACTILE (Front +Z shell)
@@ -66,7 +69,7 @@ pub fn build_smartphone(mb: &mut MeshBuilder) -> Vec<PartSpec> {
             0.004,
             10,
             m_glass_bezel,
-            m_copper, // Copper-graphite thermal foil on back of display!
+            m_display_back, // Dark copper-graphite thermal foil on back of display
             m_titanium_dark,
         );
         // Active OLED screen plane (slightly forward of bezel for razor-clean shader UI)
@@ -97,9 +100,9 @@ pub fn build_smartphone(mb: &mut MeshBuilder) -> Vec<PartSpec> {
         );
         // Top earpiece micro-slit
         mb.add_pill_z(Vec3::new(0.0, 0.712, 0.0445), 0.135, 0.009, 0.002, m_titanium_dark);
-        // Rear display controller IC bar & dual FPC flex cables visible when exploded!
+        // Rear display controller IC bar & dual Kapton/FPC flex cables visible when exploded!
         mb.add_box(Vec3::new(0.0, -0.58, 0.026), 0.34, 0.048, 0.005, m_flex);
-        mb.add_box(Vec3::new(0.14, 0.10, 0.026), 0.055, 0.22, 0.004, m_flex);
+        mb.add_box(Vec3::new(0.14, 0.10, 0.026), 0.055, 0.22, 0.004, m_kapton);
         mb.add_box(Vec3::new(0.14, 0.02, 0.024), 0.062, 0.028, 0.005, m_gold);
 
         let span = mb.finish_part(si);
@@ -239,6 +242,14 @@ pub fn build_smartphone(mb: &mut MeshBuilder) -> Vec<PartSpec> {
         }
         mb.add_box(Vec3::new(0.20, PHONE_H * 0.5 + 0.0008, 0.0), 0.016, 0.004, 0.070, m_antenna);
         mb.add_box(Vec3::new(-0.20, -PHONE_H * 0.5 - 0.0008, 0.0), 0.016, 0.004, 0.070, m_antenna);
+
+        // Bottom acoustic speaker/mic perforations & twin pentalobe screws
+        for &x in &[-0.22, -0.19, -0.16, 0.14, 0.17, 0.20, 0.23, 0.26] {
+            mb.add_box(Vec3::new(x, -PHONE_H * 0.5 - 0.0008, 0.0), 0.013, 0.005, 0.013, m_chip);
+        }
+        for &sx in &[-0.088, 0.088] {
+            mb.add_box(Vec3::new(sx, -PHONE_H * 0.5 - 0.0008, 0.0), 0.014, 0.005, 0.014, m_steel);
+        }
 
         let span = mb.finish_part(si);
         parts.push(PartSpec {
@@ -415,9 +426,9 @@ pub fn build_smartphone(mb: &mut MeshBuilder) -> Vec<PartSpec> {
             m_battery,
             m_titanium_dark,
         );
-        // BMS protection circuit bar + flex ribbon to motherboard
+        // BMS protection circuit bar + amber Kapton flex ribbon to motherboard
         mb.add_box(Vec3::new(0.042, -0.08, 0.018), 0.028, 0.16, 0.010, m_flex);
-        mb.add_box(Vec3::new(0.072, -0.08, 0.018), 0.042, 0.036, 0.005, m_flex);
+        mb.add_box(Vec3::new(0.072, -0.08, 0.018), 0.042, 0.036, 0.005, m_kapton);
         mb.add_box(Vec3::new(0.095, -0.08, 0.017), 0.022, 0.028, 0.006, m_gold);
         // White stretch-release adhesive pull tabs at bottom
         mb.add_box(Vec3::new(-0.22, -0.435, -0.014), 0.038, 0.048, 0.004, m_pull_tab);
@@ -512,8 +523,8 @@ pub fn build_smartphone(mb: &mut MeshBuilder) -> Vec<PartSpec> {
             Some(m_chip),
             m_titanium_dark,
         );
-        // Camera flex cables connecting into logic board
-        mb.add_box(Vec3::new(0.055, 0.46, 0.002), 0.075, 0.095, 0.005, m_flex);
+        // Camera flex cables connecting into logic board (signature amber Kapton)
+        mb.add_box(Vec3::new(0.055, 0.46, 0.002), 0.075, 0.095, 0.005, m_kapton);
         mb.add_box(Vec3::new(0.092, 0.46, 0.003), 0.020, 0.075, 0.006, m_gold);
 
         let span = mb.finish_part(si);
@@ -661,7 +672,7 @@ pub fn build_smartphone(mb: &mut MeshBuilder) -> Vec<PartSpec> {
     // =========================================================================
     {
         let si = mb.begin_part();
-        // Frosted dark titanium rear glass panel
+        // Frosted dark titanium rear glass panel (inner face displays Nano Banana MagSafe coil & graphite assembly)
         mb.add_rounded_slab(
             Vec3::new(0.0, 0.0, -0.036),
             PHONE_W - 0.022,
@@ -670,8 +681,8 @@ pub fn build_smartphone(mb: &mut MeshBuilder) -> Vec<PartSpec> {
             PHONE_R - 0.010,
             0.004,
             10,
-            m_titanium_dark, // Inner face
-            m_back_glass,    // Outer frosted titanium glass
+            m_back_inner,    // Inner MagSafe & graphite thermal face (+Z)
+            m_back_glass,    // Outer frosted titanium glass (-Z)
             m_titanium,
         );
         // Raised glossy camera island plateau on back glass (-Z)
@@ -687,14 +698,10 @@ pub fn build_smartphone(mb: &mut MeshBuilder) -> Vec<PartSpec> {
             m_titanium_dark,
             m_titanium,
         );
-        // MagSafe copper wireless charging induction coil mounted on inner face (+Z of rear panel)
-        mb.add_ring_z(Vec3::new(0.0, -0.03, -0.026), 0.135, 0.215, 0.007, 40, m_copper_coil);
-        // MagSafe magnetic alignment array outer ring + bottom alignment bar
-        mb.add_ring_z(Vec3::new(0.0, -0.03, -0.024), 0.222, 0.258, 0.006, 36, m_magnet);
-        mb.add_box(Vec3::new(0.0, -0.345, -0.024), 0.034, 0.115, 0.006, m_magnet);
-        // Coil flex lead to motherboard
-        mb.add_box(Vec3::new(0.165, -0.03, -0.024), 0.085, 0.032, 0.004, m_flex);
-        mb.add_box(Vec3::new(0.205, -0.03, -0.022), 0.022, 0.030, 0.005, m_gold);
+        // Subtle 3D raised MagSafe coil perimeter rim & amber Kapton flex connector tab to motherboard
+        mb.add_ring_z(Vec3::new(0.0, 0.005, -0.0285), 0.195, 0.205, 0.0025, 40, m_copper_coil);
+        mb.add_box(Vec3::new(0.245, 0.005, -0.028), 0.065, 0.028, 0.003, m_kapton);
+        mb.add_box(Vec3::new(0.280, 0.005, -0.027), 0.020, 0.026, 0.004, m_gold);
 
         let span = mb.finish_part(si);
         parts.push(PartSpec {

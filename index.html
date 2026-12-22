@@ -219,11 +219,11 @@
 
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ot404-trap.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/dm-sans-latin.woff2" crossorigin>
-    <link rel="preload" as="image" href="assets/portrait.webp">
-    <link rel="manifest" href="manifest.webmanifest?v=14">
-    <link rel="stylesheet" href="styles.css?v=14">
-    <script defer src="script.js?v=14"></script>
-    <script defer src="assets/phone3d.js?v=14"></script>
+    <link rel="preload" as="image" href="assets/portrait.webp?v=15">
+    <link rel="manifest" href="manifest.webmanifest?v=15">
+    <link rel="stylesheet" href="styles.css?v=15">
+    <script defer src="script.js?v=15"></script>
+    <script defer src="assets/phone3d.js?v=15"></script>
   </head>
   <body id="accueil">
     <a href="#contenu" class="skip">Aller au contenu</a>
@@ -246,14 +246,7 @@
               <button id="toggle" aria-controls="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
             </header>
 
-            <svg class="portrait" viewBox="0 139 1086 510" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-              <defs>
-                <filter id="ambre" color-interpolation-filters="sRGB">
-                  <feColorMatrix type="matrix" values="1.04 .31 .08 0 .006   .015 .53 .035 0 0   .012 .045 .38 0 .01   0 0 0 1 0"/>
-                </filter>
-              </defs>
-              <image href="assets/portrait.webp" width="1086" height="1448" filter="url(#ambre)"/>
-            </svg>
+            <img class="portrait" src="assets/portrait.webp?v=15" width="1200" height="1600" alt="" aria-hidden="true" fetchpriority="high" decoding="sync">
 
             <div class="intro">
               <p>Chez OTcomp</p>
