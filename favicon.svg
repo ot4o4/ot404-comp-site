@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#071b22"/>
-      <stop offset="100%" stop-color="#031016"/>
-    </linearGradient>
-    <linearGradient id="glow" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#64f8d4"/>
-      <stop offset="100%" stop-color="#51a7ff"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
-  <rect x="24" y="24" width="464" height="464" rx="80" fill="none" stroke="url(#glow)" stroke-width="3" opacity="0.3"/>
-  <text x="256" y="230" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-weight="700" font-size="180" fill="url(#glow)" letter-spacing="-8">OT</text>
-  <text x="256" y="390" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-weight="700" font-size="160" fill="#f4fffd" letter-spacing="-4" opacity="0.95">404</text>
-  <circle cx="420" cy="100" r="18" fill="#64f8d4" opacity="0.8"/>
-  <circle cx="420" cy="100" r="8" fill="#f4fffd"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ff601c"/><g fill="none" stroke="#111" stroke-width="4"><rect x="16" y="16" width="32" height="32" rx="4"/><path d="M25 9v7m14-7v7M25 48v7m14-7v7M9 25h7m-7 14h7m32-14h7m-7 14h7M26 26h12v12H26z"/></g></svg>
