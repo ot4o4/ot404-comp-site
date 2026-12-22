@@ -1,23 +1,23 @@
 {
   "name": "OT404 COMP. | Microsoudure & réparation électronique",
   "short_name": "OT404",
-  "description": "Microsoudure et réparation électronique à Dakar. Téléphones, ordinateurs et cartes électroniques.",
+  "description": "Microsoudure et réparation électronique à Dakar. Téléphones, ordinateurs, cartes électroniques et applications sur mesure.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0e0e0e",
-  "theme_color": "#0e0e0e",
+  "background_color": "#0c0c0e",
+  "theme_color": "#0c0c0e",
   "lang": "fr",
   "icons": [
     {
-      "src": "/favicon.svg?v=13",
+      "src": "/favicon.svg?v=14",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/assets/apple-touch-icon.png?v=13",
+      "src": "/assets/apple-touch-icon.png?v=14",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any maskable"

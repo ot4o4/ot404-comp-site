@@ -2,6 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const menu = $('#menu');
 const toggle = $('#toggle');
+
 function setMenu(open) {
   toggle.setAttribute('aria-expanded', String(open));
   menu.classList.toggle('visible', open);
@@ -10,24 +11,12 @@ toggle.addEventListener('click', () => {
   setMenu(!menu.classList.contains('visible'));
   if (menu.classList.contains('visible')) menu.querySelector('a').focus();
 });
-const spots = [...document.querySelectorAll('.spot')];
-function showSpot(active) {
-  spots.forEach(button => {
-    const open = button === active;
-    button.setAttribute('aria-expanded', String(open));
-    button.nextElementSibling.hidden = !open;
-  });
-}
-spots.forEach(button => button.addEventListener('click', () => {
-  showSpot(button.nextElementSibling.hidden ? button : null);
-}));
+
 document.addEventListener('click', event => {
   if (!event.target.closest('#toggle')) setMenu(false);
-  if (!event.target.closest('.spot, .note')) showSpot(null);
 });
 document.addEventListener('focusin', event => {
   if (!event.target.closest('header')) setMenu(false);
-  if (!event.target.closest('.device')) showSpot(null);
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
@@ -35,13 +24,8 @@ document.addEventListener('keydown', event => {
     setMenu(false);
     toggle.focus();
   }
-  const open = $('.spot[aria-expanded=true]');
-  if (open) {
-    event.preventDefault();
-    showSpot(null);
-    open.focus();
-  }
 });
+
 function updateHours(now = new Date()) {
   // Dakar uses UTC year-round.
   const day = now.getUTCDay();
@@ -58,14 +42,17 @@ function updateHours(now = new Date()) {
 }
 updateHours();
 setInterval(updateHours, 60000);
+
 $('#map').addEventListener('toggle', function () {
   const frame = this.querySelector('iframe');
   if (this.open && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
 });
+
 const form = $('#repairForm');
 const deviceType = $('#type');
 const description = $('#problemText');
 let preset = '';
+
 document.querySelectorAll('[data-pick]').forEach(link => {
   link.addEventListener('click', () => {
     deviceType.value = link.dataset.pick;
@@ -74,22 +61,24 @@ document.querySelectorAll('[data-pick]').forEach(link => {
       description.value = preset;
       description.setCustomValidity('');
     }
-    showSpot(null);
   });
 });
+
 deviceType.addEventListener('change', () => {
   if (description.value === preset) description.value = '';
   preset = '';
 });
+
 const picker = $('#files');
 const hint = $('#hint');
 const share = $('#share');
 const attachments = [];
 $('#upload').hidden = false;
+
 function renderFiles(error = '') {
   const list = $('#filesView');
   list.replaceChildren();
-  attachments.forEach(({file,url}, index) => {
+  attachments.forEach(({ file, url }, index) => {
     const row = document.createElement('li');
     if (url) {
       const thumb = new Image();
@@ -113,38 +102,59 @@ function renderFiles(error = '') {
     list.append(row);
   });
   const files = attachments.map(a => a.file);
-  share.hidden = !files.length || !navigator.share || !navigator.canShare?.({files});
+  share.hidden = !files.length || !navigator.share || !navigator.canShare?.({ files });
   description.required = !files.length;
   description.setCustomValidity('');
-  hint.textContent = error || (files.length
-    ? 'Le lien WhatsApp transmet uniquement le texte. Joignez vos fichiers dans la conversation.' +
-      (share.hidden ? '' : ' Vous pouvez aussi les partager séparément au 77 294 79 58.')
-    : 'Les fichiers restent sur votre appareil. Vous les joindrez dans WhatsApp.');
+  hint.textContent =
+    error ||
+    (files.length
+      ? 'Le lien WhatsApp transmet uniquement le texte. Joignez vos fichiers dans la conversation.' +
+        (share.hidden ? '' : ' Vous pouvez aussi les partager séparément au 77 294 79 58.')
+      : 'Les fichiers restent sur votre appareil. Vous les joindrez dans WhatsApp.');
 }
+
 function addFiles(files) {
   let error = '';
-  let total = attachments.reduce((sum,item) => sum + item.file.size,0);
+  let total = attachments.reduce((sum, item) => sum + item.file.size, 0);
   for (const file of files) {
-    if (!/^(image|video)\//.test(file.type)) { error = 'Choisissez une photo ou une vidéo.'; continue; }
-    if (attachments.some(item => item.file.name === file.name && item.file.size === file.size)) continue;
-    if (file.size > 16*1024*1024) { error = '16 Mo maximum par fichier.'; continue; }
-    if (attachments.length >= 8 || total + file.size > 80*1024*1024) {
-      error = 'Maximum 8 fichiers et 80 Mo au total.'; break;
+    if (!/^(image|video)\//.test(file.type)) {
+      error = 'Choisissez une photo ou une vidéo.';
+      continue;
     }
-    attachments.push({file, url:file.type.startsWith('image/') ? URL.createObjectURL(file) : null});
+    if (attachments.some(item => item.file.name === file.name && item.file.size === file.size)) continue;
+    if (file.size > 16 * 1024 * 1024) {
+      error = '16 Mo maximum par fichier.';
+      continue;
+    }
+    if (attachments.length >= 8 || total + file.size > 80 * 1024 * 1024) {
+      error = 'Maximum 8 fichiers et 80 Mo au total.';
+      break;
+    }
+    attachments.push({ file, url: file.type.startsWith('image/') ? URL.createObjectURL(file) : null });
     total += file.size;
   }
   renderFiles(error);
 }
+
 renderFiles();
-picker.onchange = () => { addFiles(picker.files); picker.value = ''; };
+picker.onchange = () => {
+  addFiles(picker.files);
+  picker.value = '';
+};
 form.ondragover = e => e.preventDefault();
-form.ondrop = e => { e.preventDefault(); addFiles(e.dataTransfer.files); };
+form.ondrop = e => {
+  e.preventDefault();
+  addFiles(e.dataTransfer.files);
+};
 share.onclick = async () => {
-  try { await navigator.share({files:attachments.map(item => item.file)}); }
-  catch (error) { if (error.name !== 'AbortError') hint.textContent = 'Joignez vos fichiers directement dans WhatsApp.'; }
+  try {
+    await navigator.share({ files: attachments.map(item => item.file) });
+  } catch (error) {
+    if (error.name !== 'AbortError') hint.textContent = 'Joignez vos fichiers directement dans WhatsApp.';
+  }
 };
 description.oninput = () => description.setCustomValidity('');
+
 function message() {
   const body = description.value.trim();
   const model = $('#model').value.trim();
@@ -154,6 +164,7 @@ function message() {
   if (attachments.length) lines.push('J’ai ' + attachments.length + ' fichier(s) à joindre.');
   return lines.join('\n');
 }
+
 form.addEventListener('submit', event => {
   event.preventDefault();
   if ((!description.value.trim() || description.value.trim() === preset.trim()) && !attachments.length) {
@@ -165,6 +176,7 @@ form.addEventListener('submit', event => {
   url.searchParams.set('text', message());
   window.location.assign(url.href);
 });
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
@@ -173,19 +185,34 @@ function revealService() {
   const target = document.getElementById(location.hash.slice(1));
   if (target?.matches('.repairs details')) {
     target.open = true;
-    target.scrollIntoView({block:'start'});
+    target.scrollIntoView({ block: 'start' });
   }
   if (target?.id === 'atelier-video' && !$('#demo').open) $('#demo').showModal();
 }
 window.addEventListener('hashchange', revealService);
 revealService();
+
 document.querySelectorAll('.categories a').forEach(link => {
   link.addEventListener('click', () => {
-    document.querySelector(link.hash).open = true;
+    const target = document.querySelector(link.hash);
+    if (target?.tagName === 'DETAILS') target.open = true;
   });
 });
+
+document.querySelectorAll('[data-open-explorer]').forEach(button => {
+  button.addEventListener('click', () => {
+    const mode = button.dataset.openExplorer;
+    if (window.ot404Explorer) {
+      window.ot404Explorer.open(mode);
+    } else {
+      $('#explorer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
 document.querySelectorAll('[data-dialog]').forEach(button => {
   const dialog = document.getElementById(button.dataset.dialog);
+  if (!dialog) return;
   button.addEventListener('click', () => {
     dialog.showModal();
     const video = dialog.querySelector('video');
@@ -195,29 +222,36 @@ document.querySelectorAll('[data-dialog]').forEach(button => {
     if (event.target.closest('.close,a')) dialog.close();
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right ||
-        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    if (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    ) {
+      dialog.close();
+    }
   });
   dialog.addEventListener('close', () => {
     dialog.querySelector('video')?.pause();
-    showSpot(null);
   });
 });
 
-// Trigger only once, with no hidden state before the observer runs.
 if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  const entrances = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      if (!isIntersecting) continue;
-      entrances.unobserve(target);
-      if (!target.matches(':focus-within, :target') && target.getBoundingClientRect().top > 0) {
-        target.classList.add('in-view');
+  const entrances = new IntersectionObserver(
+    entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        entrances.unobserve(target);
+        if (!target.matches(':focus-within, :target') && target.getBoundingClientRect().top > 0) {
+          target.classList.add('in-view');
+        }
       }
-    }
-  }, {rootMargin:'0px 0px 42px'});
-  document.querySelectorAll('.brands, .editorial, .gallery, .reviews, .repairs').forEach(group => {
+    },
+    { rootMargin: '0px 0px 42px' }
+  );
+  document.querySelectorAll('.brands, .editorial, .gallery, .project-list, .reviews, .repairs').forEach(group => {
     [...group.children].forEach((child, index) => {
-      child.style.setProperty('--delay', index * 55 + 'ms');
+      child.style.setProperty('--delay', index * 48 + 'ms');
       entrances.observe(child);
     });
   });
