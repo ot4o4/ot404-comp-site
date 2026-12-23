@@ -1,9 +1,9 @@
-const version = 'ot404-v17';
+const version = 'ot404-v18';
 const files = [
-  './','./404.html','./styles.css?v=17','./script.js?v=17','./favicon.svg?v=17',
-  './manifest.webmanifest?v=17','./assets/atelier/explorer.js?v=17',
+  './','./404.html','./styles.css?v=18','./script.js?v=18','./favicon.svg?v=18',
+  './manifest.webmanifest?v=18','./assets/atelier/explorer.js?v=18',
   './assets/logo-ot404comp.png','./assets/fonts/ot404-trap.woff2','./assets/fonts/dm-sans-latin.woff2',
-  './assets/apple-touch-icon.png?v=17','./assets/portrait.webp?v=17','./assets/circuit-board-ot404.jpg',
+  './assets/apple-touch-icon.png?v=18','./assets/portrait.webp?v=18','./assets/circuit-board-ot404.jpg',
   './assets/technicien-ot404.jpg','./assets/poster-microsoudure.jpg',
   ...['phone','laptop','headphones','console'].map(key=>'./assets/atelier/'+key+'-small.webp')
 ];

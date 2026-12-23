@@ -997,3 +997,9 @@ input,select,textarea{border:1px solid #47474b;background:#17171a;border-radius:
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* Garde le visage visible quel que soit le recadrage. */
+#atelier .gallery img[src*="technicien"]{object-position:50% 18%}
+@media(max-width:700px){
+  #atelier .gallery img[src*="technicien"]{aspect-ratio:1}
+}
