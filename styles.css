@@ -1027,3 +1027,22 @@ input,select,textarea{border:1px solid #47474b;background:#17171a;border-radius:
   .nav{padding-block:8px}
   .frame{height:clamp(560px,min(141vw + 100px,100svh - var(--brands)),780px)}
 }
+
+/* Fond et portrait partagent la même lumière et le même grain. */
+.hero{background:
+  radial-gradient(ellipse 25% 46% at 72% 36%,#ff8f3c80,#ff7a2800 100%),
+  radial-gradient(ellipse 58% 90% at 67% 43%,#ff8728 0%,#fb4c10 37%,#b32a10 70%,#5f150f 100%)}
+.hero:before{background:
+  radial-gradient(ellipse 46% 40% at 72% 104%,#2a070ae6,transparent 100%),
+  linear-gradient(90deg,#330b0e80,transparent 61%),
+  linear-gradient(0deg,#22070bf2 0%,#2c080c99 20%,transparent 50%,transparent 78%,#42070772)}
+.hero:after{
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.2;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")
+}
+@media(max-width:700px){
+  .hero{background:
+    radial-gradient(ellipse 52% 30% at 57% 24%,#ff8f3c80,#ff7a2800 100%),
+    radial-gradient(ellipse 85% 62% at 57% 29%,#ff8122 0%,#ec4510 51%,#a5230e 82%,#491114)}
+  .hero:before{background:linear-gradient(0deg,#1c070af7 0%,#2c080cb8 38%,transparent 68%,#46070844)}
+}
