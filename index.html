@@ -14,8 +14,8 @@
     <link rel="canonical" href="https://ot404.com/" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=23" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=23" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=24" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=24" />
     <meta name="theme-color" content="#0c0c0e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -219,11 +219,11 @@
 
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ot404-trap.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/dm-sans-latin.woff2" crossorigin>
-    <link rel="preload" as="image" href="assets/portrait.webp?v=23">
-    <link rel="manifest" href="manifest.webmanifest?v=23">
-    <link rel="stylesheet" href="styles.css?v=23">
-    <script defer src="script.js?v=23"></script>
-    <script type="module" src="assets/atelier/explorer.js?v=23"></script>
+    <link rel="preload" as="image" href="assets/portrait.webp?v=24">
+    <link rel="manifest" href="manifest.webmanifest?v=24">
+    <link rel="stylesheet" href="styles.css?v=24">
+    <script defer src="script.js?v=24"></script>
+    <script type="module" src="assets/atelier/explorer.js?v=24"></script>
   </head>
   <body id="accueil">
     <a href="#contenu" class="skip">Aller au contenu</a>
@@ -249,7 +249,7 @@
               <button id="toggle" aria-controls="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
             </header>
 
-            <img class="portrait" src="assets/portrait.webp?v=23" width="1200" height="1600" alt="" aria-hidden="true" fetchpriority="high" decoding="sync">
+            <img class="portrait" src="assets/portrait.webp?v=24" width="1200" height="1600" alt="" aria-hidden="true" fetchpriority="high" decoding="sync">
 
             <div class="intro">
               <a class="location" href="#contact">
@@ -426,20 +426,19 @@
         </div>
 
         <div class="gallery wrap">
-          <button type="button" data-dialog="demo">
+          <figure class="film">
+            <video controls muted loop playsinline preload="none" src="assets/microsoudure-atelier-ot404.mp4" id="atelier-video" aria-label="Démonstration de microsoudure en atelier" poster="assets/poster-microsoudure.jpg"></video>
+            <figcaption>Une intervention en vidéo</figcaption>
+          </figure>
+          <figure>
             <img loading="lazy" fetchpriority="low" src="assets/technicien-ot404.jpg" alt="Technicien à son poste de travail">
-            <span>Voir l’intervention <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
-          </button>
+            <figcaption>Le poste de travail</figcaption>
+          </figure>
           <button type="button" data-dialog="micro">
             <img loading="lazy" fetchpriority="low" src="assets/circuit-board-ot404.jpg" alt="Détail d’une carte électronique">
             <span>La microsoudure <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
           </button>
         </div>
-
-        <dialog id="demo" aria-label="Vidéo de l’atelier">
-          <button class="close" aria-label="Fermer">×</button>
-          <video controls playsinline preload="none" src="assets/microsoudure-atelier-ot404.mp4" id="atelier-video" aria-label="Démonstration de microsoudure en atelier" poster="assets/poster-microsoudure.jpg"></video>
-        </dialog>
 
         <dialog id="micro" aria-label="La microsoudure">
           <button class="close" aria-label="Fermer">×</button>

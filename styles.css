@@ -187,7 +187,7 @@ h1{font-size:min(7.3vw,111px);line-height:.97;letter-spacing:-.018em}
   transition:filter .4s var(--ease-out),transform .32s var(--ease-out),border-color .24s var(--ease-out);
 }
 .gallery button:is(:hover,:focus-visible) img{filter:grayscale(0);transform:translateY(-3px);border-color:var(--rule-strong)}
-.gallery span{
+.gallery :is(span,figcaption){
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -596,8 +596,6 @@ dialog{border:1px solid var(--rule-strong);border-radius:var(--r-outer);backgrou
 dialog::backdrop{background:rgba(0,0,0,.76)}
 body:has(dialog[open]){overflow:hidden}
 .close{position:absolute;z-index:6;top:12px;right:12px;border-radius:50%;background:var(--surface-2);border:1px solid var(--rule);color:var(--ink);font-size:24px;width:42px;height:42px;line-height:1}
-#demo{width:fit-content;background:#000}
-#demo video{display:block;height:min(82dvh,720px);width:auto;max-width:86vw}
 #micro{padding:48px 28px 30px}
 #micro p{margin:14px 0 24px}
 
@@ -628,7 +626,7 @@ body:has(dialog[open]){overflow:hidden}
 
   .gallery{grid-template-columns:1fr;gap:18px}
   .gallery img{aspect-ratio:16/10}
-  .gallery span{font-size:16px}
+  .gallery :is(span,figcaption){font-size:16px}
 
   .project-row{grid-template-columns:34px minmax(0,1fr);padding:18px 4px}
   .proj-tag{grid-column:2}
@@ -1121,3 +1119,17 @@ input,select,textarea{border:1px solid #47474b;background:#17171a;border-radius:
 }
 @media(max-width:700px){.frame:before{left:57%;top:26%;width:96%}}
 @media print{.waiting{opacity:1}}
+
+/* Vidéo de l’atelier visible dans la page. */
+.gallery figure{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
+.gallery figure img{width:100%}
+.gallery figure:hover img{filter:grayscale(0)}
+.film video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;border-radius:var(--r-outer);border:1px solid var(--rule)}
+@media(min-width:701px){
+  #atelier .gallery{grid-template-columns:minmax(0,.6fr) minmax(0,1fr)}
+  #atelier .gallery img{aspect-ratio:2.5}
+  #atelier .film{grid-row:span 2;grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+  .film video{height:100%;aspect-ratio:auto;min-height:0;contain:size}
+}
+@media(max-width:700px){.film video{aspect-ratio:4/5}}
+@media(prefers-reduced-motion:no-preference){.film.in-view video{animation:wipe-in .95s var(--ease-out) var(--delay,0ms) backwards}}

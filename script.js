@@ -194,7 +194,6 @@ function revealService() {
     target.open = true;
     target.scrollIntoView({ block: 'start' });
   }
-  if (target?.id === 'atelier-video' && !$('#demo').open) $('#demo').showModal();
 }
 window.addEventListener('hashchange', revealService);
 revealService();
@@ -204,8 +203,6 @@ document.querySelectorAll('[data-dialog]').forEach(button => {
   if (!dialog) return;
   button.addEventListener('click', () => {
     dialog.showModal();
-    const video = dialog.querySelector('video');
-    if (video) video.play().catch(() => {});
   });
   dialog.addEventListener('click', event => {
     if (event.target.closest('.close,a')) dialog.close();
@@ -220,10 +217,34 @@ document.querySelectorAll('[data-dialog]').forEach(button => {
       dialog.close();
     }
   });
-  dialog.addEventListener('close', () => {
-    dialog.querySelector('video')?.pause();
-  });
 });
+
+// La vidéo de l’atelier joue sans le son tant qu’elle est à l’écran, sauf si le visiteur la met en pause.
+const film = $('#atelier-video');
+if (
+  film &&
+  'IntersectionObserver' in window &&
+  !navigator.connection?.saveData &&
+  matchMedia('(prefers-reduced-motion: no-preference)').matches
+) {
+  let onScreen = false;
+  let stopped = false;
+  film.muted = true;
+  film.addEventListener('pause', () => {
+    if (onScreen) stopped = true;
+  });
+  film.addEventListener('play', () => {
+    stopped = false;
+  });
+  new IntersectionObserver(
+    ([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (!onScreen) film.pause();
+      else if (!stopped) film.play().catch(() => {});
+    },
+    { threshold: 0.3 }
+  ).observe(film);
+}
 
 if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
   // Un bloc attend masqué sous l’écran, puis apparaît quand on l’atteint ou le dépasse.
