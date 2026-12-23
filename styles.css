@@ -1015,3 +1015,15 @@ input,select,textarea{border:1px solid #47474b;background:#17171a;border-radius:
   .device-picker img{width:98px;max-width:none}
   .stage-hint{display:flex}
 }
+
+/* La barre du haut et celle des marques tiennent dans le premier écran. */
+:root{--brands:clamp(84px,6.6vw,104px)}
+.nav{padding-block:clamp(14px,1.35vw,22px)}
+.brands{min-height:var(--brands)}
+.frame{height:clamp(500px,min(52vw,100svh - var(--brands)),810px)}
+@media(max-width:980px){.frame{height:clamp(505px,min(59vw,100svh - var(--brands)),575px)}}
+@media(max-width:700px){
+  :root{--brands:70px}
+  .nav{padding-block:8px}
+  .frame{height:clamp(560px,min(141vw + 100px,100svh - var(--brands)),780px)}
+}
