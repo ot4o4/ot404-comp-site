@@ -1050,3 +1050,74 @@ input,select,textarea{border:1px solid #47474b;background:#17171a;border-radius:
 /* Adresse rapprochée du titre. */
 .location{position:relative;top:clamp(9px,.95vw,15px)}
 @media(max-width:700px){.location{top:5px}}
+
+/* Animations : entrée de l’accueil, apparitions au défilement et survols. */
+@keyframes portrait-rise{from{opacity:0;transform:translateX(-50%) translateY(4%) scale(1.07)}}
+@keyframes drop-in{from{opacity:0;transform:translateY(-18px)}}
+@keyframes rise-in{from{opacity:0;transform:translateY(30px)}}
+@keyframes slide-in{from{opacity:0;transform:translateX(max(-36px,-4vw))}}
+@keyframes line-in{from{opacity:0;transform:translateY(.45em);clip-path:inset(-20% -5% 100%)}to{opacity:1;transform:none;clip-path:inset(-20% -5% -30%)}}
+@keyframes wipe-in{from{clip-path:inset(100% 0 0 round 20px);scale:1.12}to{clip-path:inset(0 0 0 round 20px);scale:1}}
+@keyframes breathe{from{opacity:.25;transform:translate(-50%,-50%) scale(.86)}to{opacity:.8;transform:translate(-50%,-50%) scale(1.12)}}
+@keyframes ring{0%,100%{rotate:0deg}20%{rotate:-16deg}40%{rotate:14deg}60%{rotate:-10deg}80%{rotate:7deg}}
+@keyframes nudge{50%{transform:translateX(6px)}}
+@keyframes leave-up{to{opacity:.1;translate:0 -46px}}
+@keyframes fill-bar{from{transform:scaleX(0)}}
+
+@media(prefers-reduced-motion:no-preference){
+  .nav{animation:drop-in .6s var(--ease-out) backwards}
+  .intro{animation:none}
+  .portrait{
+    animation:portrait-rise 1.1s var(--ease-out) backwards;
+    translate:calc(var(--lean-x,0)*-22px) calc(var(--lean-y,0)*-12px);transition:translate .7s var(--ease-out)
+  }
+  .frame:before{
+    content:'';position:absolute;left:72%;top:40%;width:52%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,#ff9a48a6,#ff7a2800 68%);
+    translate:calc(var(--lean-x,0)*46px) calc(var(--lean-y,0)*30px);transition:translate .9s var(--ease-out);
+    animation:breathe 4.5s ease-in-out infinite alternate
+  }
+  #hero-title span{animation:line-in .8s var(--ease-out) .18s backwards}
+  #hero-title span+br+span{animation-delay:.3s}
+  .location{animation:rise-in .6s var(--ease-out) .12s backwards}
+  .intro p{animation:rise-in .65s var(--ease-out) .46s backwards}
+  .hero-actions{animation:rise-in .65s var(--ease-out) .58s backwards}
+  .hero-quote svg{animation:nudge 1.1s ease-in-out 1.6s 2}
+  .brands>*{animation:rise-in .55s var(--ease-out) backwards;transition:color .2s,translate .25s var(--ease-out)}
+  .brands>:nth-child(1){animation-delay:.55s}.brands>:nth-child(2){animation-delay:.63s}
+  .brands>:nth-child(3){animation-delay:.71s}.brands>:nth-child(4){animation-delay:.79s}
+  .brands>:nth-child(5){animation-delay:.87s}.brands>:nth-child(6){animation-delay:.95s}
+
+  .waiting{opacity:0}
+  .in-view{animation:rise-in .7s var(--ease-out) var(--delay,0ms) backwards}
+  h2.in-view{animation-name:line-in;animation-duration:.8s}
+  .project-row.in-view,.list>details.in-view{animation-name:slide-in}
+  .gallery .in-view{animation-duration:.5s}
+  .gallery .in-view img{animation:wipe-in .95s var(--ease-out) var(--delay,0ms) backwards}
+  .part-chip{animation:slide-in .4s var(--ease-out) backwards}
+  .part-chip:nth-child(2){animation-delay:.03s}.part-chip:nth-child(3){animation-delay:.06s}
+  .part-chip:nth-child(4){animation-delay:.09s}.part-chip:nth-child(5){animation-delay:.12s}
+  .part-chip:nth-child(6){animation-delay:.15s}.part-chip:nth-child(n+7){animation-delay:.18s}
+
+  @media(hover:hover){
+    .brands>span:hover{color:#fff;translate:0 -4px}
+    .call-icon:hover svg{animation:ring .6s ease-in-out}
+    .hero-3d svg{transition:rotate .6s var(--ease-out)}
+    .hero-3d:hover svg{rotate:120deg}
+    .proj-main{transition:translate .3s var(--ease-out)}
+    a.project-row:hover .proj-main{translate:10px}
+    .reviews>*{transition:translate .3s var(--ease-out)}
+    .reviews>:hover{translate:0 -6px}
+  }
+
+  /* Liées au défilement, dans les navigateurs qui le permettent. */
+  @supports(animation-timeline:scroll()){
+    .intro{animation:leave-up linear both;animation-timeline:scroll();animation-range:12vh 82vh}
+    body:before{
+      content:'';position:fixed;inset:0 0 auto;height:3px;z-index:50;pointer-events:none;
+      background:var(--accent);transform-origin:left;animation:fill-bar linear both;animation-timeline:scroll()
+    }
+  }
+}
+@media(max-width:700px){.frame:before{left:57%;top:26%;width:96%}}
+@media print{.waiting{opacity:1}}

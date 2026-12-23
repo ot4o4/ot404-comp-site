@@ -11,13 +11,13 @@
   "lang": "fr",
   "icons": [
     {
-      "src": "/favicon.svg?v=22",
+      "src": "/favicon.svg?v=23",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "/assets/apple-touch-icon.png?v=22",
+      "src": "/assets/apple-touch-icon.png?v=23",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any maskable"

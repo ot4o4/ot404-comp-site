@@ -226,23 +226,51 @@ document.querySelectorAll('[data-dialog]').forEach(button => {
 });
 
 if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  // Un bloc attend masqué sous l’écran, puis apparaît quand on l’atteint ou le dépasse.
   const entrances = new IntersectionObserver(
     entries => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
+      let order = 0;
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        const passed = boundingClientRect.bottom < 0;
+        if (!isIntersecting && !passed) continue;
         entrances.unobserve(target);
-        if (!target.matches(':focus-within, :target') && target.getBoundingClientRect().top > 0) {
-          target.classList.add('in-view');
-        }
+        target.classList.remove('waiting');
+        if (passed) continue;
+        target.style.setProperty('--delay', Math.min(order++, 6) * 75 + 'ms');
+        target.classList.add('in-view');
       }
     },
-    { rootMargin: '0px 0px 42px' }
+    { rootMargin: '0px 0px -7%' }
   );
-  document.querySelectorAll('.editorial, .gallery').forEach(group => {
-    [...group.children].forEach((child, index) => {
-      child.style.setProperty('--delay', index * 48 + 'ms');
-      entrances.observe(child);
+  document
+    .querySelectorAll(
+      '.section h2, .section-head p, .editorial p, .gallery > *, .device-picker, .explorer-shell > *,' +
+        '.list > details, .project-row, .reviews > *, #repairForm'
+    )
+    .forEach(block => {
+      if (block.getBoundingClientRect().top < innerHeight) return;
+      block.classList.add('waiting');
+      entrances.observe(block);
     });
+  // Le clavier ne doit jamais atteindre un bloc encore masqué.
+  document.addEventListener('focusin', event => {
+    event.target.closest('.waiting')?.classList.remove('waiting');
   });
-  document.querySelectorAll('.section h2').forEach(title => entrances.observe(title));
+
+  const hero = $('.hero');
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let frame = 0;
+    const lean = (x, y) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        hero.style.setProperty('--lean-x', x.toFixed(3));
+        hero.style.setProperty('--lean-y', y.toFixed(3));
+      });
+    };
+    hero.addEventListener('pointermove', event => {
+      const box = hero.getBoundingClientRect();
+      lean((event.clientX - box.left) / box.width - 0.5, (event.clientY - box.top) / box.height - 0.5);
+    });
+    hero.addEventListener('pointerleave', () => lean(0, 0));
+  }
 }
