@@ -317,13 +317,29 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
   new IntersectionObserver(([entry]) => hero.classList.toggle('resting', !entry.isIntersecting)).observe(hero);
 
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    let frame = 0;
+    // Le portrait et sa lueur glissent avec un ressort amorti, sans relancer une transition à chaque geste.
+    const stage = hero.querySelector('.frame');
+    const goal = { x: 0, y: 0 }, spot = { x: 0, y: 0 }, pace = { x: 0, y: 0 };
+    let frame = 0, before = 0;
+    const slide = time => {
+      const dt = before ? Math.min(0.05, (time - before) / 1000) : 1 / 120;
+      before = time;
+      const decay = Math.exp(-6 * dt);
+      let moving = false;
+      for (const k of ['x', 'y']) {
+        const gap = spot[k] - goal[k], drive = pace[k] + 6 * gap;
+        spot[k] = goal[k] + (gap + drive * dt) * decay;
+        pace[k] = (pace[k] - 6 * drive * dt) * decay;
+        if (Math.abs(spot[k] - goal[k]) > 0.0005 || Math.abs(pace[k]) > 0.002) moving = true;
+        stage.style.setProperty(`--lean-${k}`, spot[k].toFixed(4));
+      }
+      frame = moving ? requestAnimationFrame(slide) : 0;
+      if (!moving) before = 0;
+    };
     const lean = (x, y) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        hero.style.setProperty('--lean-x', x.toFixed(3));
-        hero.style.setProperty('--lean-y', y.toFixed(3));
-      });
+      goal.x = x;
+      goal.y = y;
+      if (!frame) frame = requestAnimationFrame(slide);
     };
     hero.addEventListener('pointermove', event => {
       const box = hero.getBoundingClientRect();
