@@ -1,238 +1,181 @@
-// Rendu à la demande. Une seule scène et un seul contexte WebGL pour tous les appareils.
-import * as T from './three/three.module.min.js'
-import { RoomEnvironment } from './three/RoomEnvironment.js'
-
-export { T }
-
-export function createViewer(canvas, onSelect, onHover, onLoss) {
-  const context = canvas.getContext('webgl2',{alpha:true,antialias:true})
-  if (!context) throw new Error('WebGL 2 indisponible')
-  const renderer = new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
-  const scene = new T.Scene()
-  const camera = new T.OrthographicCamera(-1,1,1,-1,.001,500)
-  const ray = new T.Raycaster()
-  const room = new RoomEnvironment(), generator = new T.PMREMGenerator(renderer)
-  scene.environment = generator.fromScene(room,.04,.1,100,{size:64}).texture
-  scene.environmentIntensity = .62
-  room.dispose()
-  generator.dispose()
-  scene.add(new T.HemisphereLight(0xffffff,0xe8ecff,1.3))
-  for (const [x,y,z,power] of [[3,6,4,1.6],[-5,3,-5,1.4]]) {
-    const light = new T.DirectionalLight(0xffffff,power)
-    light.position.set(x,y,z)
-    scene.add(light)
-  }
-  const orbit = new T.Spherical()
-  const pointers = new Map()
-  const bounds = new T.Box3(), point = new T.Vector3()
-  let parts = [], view, models = [], zoom = 1, lastTap, pinch = 0, frame = 0
-  let selected = -1, solo = -1, wire = false, hover = -1
-  let pendingPick = null
-
-  function requestDraw() {
-    if (!frame && parts.length) frame = requestAnimationFrame(draw)
-  }
-
-  // Les limites de chaque sous-ensemble sont calculées une fois, en coordonnées
-  // assemblées. Projeter leurs huit coins suffit pour suivre le démontage.
-  function draw() {
-    frame = 0
-    const w = canvas.clientWidth, h = canvas.clientHeight
-    if (!w || !h || !parts.length) return
-    const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1900000/(w*h)))
-    const pw = Math.round(w*dpr), ph = Math.round(h*dpr)
-    if (canvas.width !== pw || canvas.height !== ph) renderer.setSize(pw,ph,false)
-    camera.position.setFromSpherical(orbit)
-    camera.lookAt(0,0,0)
-    camera.updateMatrixWorld()
-    bounds.makeEmpty()
-    for (const part of parts) {
-      if (solo >= 0 && part.index !== solo) continue
-      for (const v of part.corners) {
-        point.copy(v).add(part.object.position).applyMatrix4(camera.matrixWorldInverse)
-        bounds.expandByPoint(point)
-      }
-    }
-    const center = bounds.getCenter(point)
-    camera.translateX(center.x)
-    camera.translateY(center.y)
-    const size = bounds.getSize(point)
-    const half = Math.max(size.x*h/w,size.y) * .553 / zoom
-    camera.top = half
-    camera.bottom = -half
-    camera.right = half*w/h
-    camera.left = -camera.right
-    camera.updateProjectionMatrix()
-    camera.updateMatrixWorld()
-    if (pendingPick) {
-      const hit = pick(pendingPick)
-      pendingPick = null
-      if (hover !== hit) {
-        hover = hit
-        canvas.style.cursor = hit >= 0 ? 'pointer' : ''
-        onHover(hit)
-      }
-    }
-    renderer.render(scene,camera)
-  }
-
-  function clear() {
-    cancelAnimationFrame(frame)
-    frame = 0
-    const resources = new Set()
-    for (const {object} of parts) scene.remove(object)
-    for (const mesh of models) {
-      resources.add(mesh.geometry)
-      for (const m of [mesh.userData.original, mesh.userData.tint]) {
-        if (!m) continue
-        for (const mat of [m].flat()) {
-          resources.add(mat)
-          for (const prop of Object.values(mat)) if (prop?.isTexture) resources.add(prop)
-        }
-      }
-    }
-    resources.forEach(resource => resource.dispose())
-    models = []
-    parts = []
-    pointers.clear()
-    hover = selected = solo = -1
-    wire = false
-    pendingPick = null
-    canvas.style.cursor = ''
-    renderer.clear()
-  }
-  function mount(model) {
-    if (parts.length) clear()
-    view = new T.Vector3(...model.view)
-    parts = model.parts.map(({object,offset}, index) => {
-      scene.add(object)
-      const box = new T.Box3().setFromObject(object,true)
-      const corners = []
-      for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y])
-        for (const z of [box.min.z,box.max.z]) corners.push(new T.Vector3(x,y,z).sub(object.position))
-      object.traverse(mesh => {
-        if (!mesh.isMesh) return
-        mesh.userData = { ...mesh.userData,index,original:mesh.material }
-        models.push(mesh)
-      })
-      return {object,index,corners,base:object.position.clone(),delta:new T.Vector3(...offset)}
-    })
-    reset()
-  }
-  function reset() {
-    zoom = 1
-    orbit.setFromVector3(view || new T.Vector3(1,1,1))
-    orbit.radius = 60
-    requestDraw()
-  }
-  function update({percent,hidden,isolated,index,xray}) {
-    if (solo !== isolated) zoom = 1
-    const changed = selected !== index || wire !== xray || solo !== isolated
-    selected = index
-    wire = xray
-    solo = isolated
-    for (const p of parts) {
-      p.object.visible = solo >= 0 ? solo === p.index : !hidden.has(p.index)
-      p.object.position.copy(p.base).addScaledVector(p.delta,percent/100)
-    }
-    if (changed) for (const mesh of models) {
-      const data = mesh.userData
-      const active = selected === data.index && solo < 0
-      if (!active && !wire) { mesh.material = data.original; continue }
-      if (!data.tint) {
-        const clone = mat => mat.clone()
-        data.tint = Array.isArray(data.original) ? data.original.map(clone) : clone(data.original)
-      }
-      mesh.material = data.tint
-      for (const mat of [data.tint].flat()) {
-        if (mat.emissive) mat.emissive.setHex(active ? 0xb93b05 : 0x000000)
-        else if (mat.color) mat.color.setHex(active ? 0xffb476 : 0xffffff)
-        mat.transparent = wire && !active
-        mat.opacity = mat.transparent ? .27 : 1
-        mat.depthWrite = !mat.transparent
-        mat.needsUpdate = true
-      }
-    }
-    requestDraw()
-  }
-  function pick({clientX,clientY}, cycle = false) {
-    scene.updateMatrixWorld()
-    const rect = canvas.getBoundingClientRect()
-    const x = (clientX-rect.left)*2/rect.width-1, y = 1-(clientY-rect.top)*2/rect.height
-    ray.setFromCamera({x,y},camera)
-    const hits = ray.intersectObjects(models,false)
-    const indices = [...new Set(hits.map(hit => hit.object.userData.index).filter(i => parts[i].object.visible))]
-    if (!indices.length) return -1
-    // En transparence, plusieurs composants peuvent se trouver sous le doigt.
-    if (wire && cycle) return indices[(indices.indexOf(selected)+1) % indices.length]
-    return indices[0]
-  }
-  function rotate(x,y) {
-    orbit.theta += x
-    orbit.phi = T.MathUtils.clamp(orbit.phi+y,.03,Math.PI-.03)
-    requestDraw()
-  }
-  function magnify(factor) {
-    zoom = T.MathUtils.clamp(zoom*factor,.6,4)
-    requestDraw()
-  }
-  function distance() {
-    const [a,b] = pointers.values()
-    return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))
-  }
-  function stopHover() {
-    hover = -1
-    pendingPick = null
-    canvas.style.cursor = ''
-    onHover(-1)
-  }
-  canvas.addEventListener('pointerdown',e => {
-    if (e.button !== 0) return
-    stopHover()
-    canvas.setPointerCapture(e.pointerId)
-    pointers.set(e.pointerId,e)
-    canvas.focus({preventScroll:true})
-    lastTap = pointers.size === 1 ? e : null
-    if (pointers.size === 2) pinch = distance()
+// Pilote un modèle Sketchfab : démontage, pièces isolées et caméra.
+const SDK = 'https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js'
+let sdk
+function loadSdk() {
+  if (window.Sketchfab) return Promise.resolve()
+  return sdk ||= new Promise((resolve,reject) => {
+    const script = document.createElement('script')
+    script.src = SDK
+    script.onload = resolve
+    script.onerror = () => { sdk = null; script.remove(); reject(new Error('Sketchfab indisponible')) }
+    document.head.append(script)
   })
-  canvas.addEventListener('pointermove',e => {
-    const prev = pointers.get(e.pointerId)
-    if (!prev) {
-      if (!pointers.size && e.pointerType === 'mouse') { pendingPick = e; requestDraw() }
+}
+const ease = t => t*t*(3-2*t)
+const clamp = t => Math.min(1,Math.max(0,t))
+
+export async function loadViewer(frame, device, onSelect, signal) {
+  await loadSdk()
+  if (signal.aborted) throw new Error('Annulé')
+  const {parts} = device
+  const owner = new Map(), groups = parts.map(()=>[]), moves = [], extras = []
+  let api, initial, flipped = false, visibility, opened, wired = false, last
+  const resolve = device.resolve || (name => parts.findIndex(p => p.match.test(name)))
+
+  function index(root) {
+    const assign = (node,id) => {
+      owner.set(node.instanceID,id)
+      for (const child of node.children || []) assign(child,id)
+    }
+    const walk = (node,depth) => {
+      if (node.type === 'MatrixTransform' && node.name && (!device.depth || depth === device.depth)) {
+        const id = resolve(node.name)
+        if (id >= 0) {
+          groups[id].push(node.instanceID)
+          assign(node,id)
+          addMove(node,parts[id])
+          return
+        }
+        if (device.others && node.children?.length && !hasPart(node)) return extras.push(node.instanceID)
+      }
+      for (const child of node.children || []) walk(child,depth+1)
+    }
+    const hasPart = node => (node.children || []).some(c => (c.type === 'MatrixTransform' && resolve(c.name) >= 0) || hasPart(c))
+    walk(root,0)
+  }
+  function addMove(node,p) {
+    if (device.film || !node.localMatrix) return
+    const rest = [12,13,14].map(i => node.localMatrix[i])
+    if (device.assemble) {
+      const from = device.assemble(rest,node.name)
+      if (from.some((v,i) => Math.abs(v-rest[i]) > 1e-6)) moves.push({id:node.instanceID,from,to:rest,at:0,span:1})
       return
     }
-    pointers.set(e.pointerId,e)
-    if (pointers.size === 2) {
-      const d = distance()
-      magnify(d/pinch)
-      pinch = d
-    } else if (pointers.size === 1) {
-      if (lastTap && Math.hypot(e.clientX-lastTap.clientX,e.clientY-lastTap.clientY) < 5) return
-      lastTap = null
-      rotate((prev.clientX-e.clientX)*.009,(prev.clientY-e.clientY)*.009)
+    const shift = p.each?.[node.name] || p.open
+    if (shift) moves.push({id:node.instanceID,from:rest,to:rest.map((v,i)=>v+shift[i]),at:p.at || 0,span:.42})
+  }
+  function pose(percent) {
+    if (device.film) {
+      const [start,end] = device.film
+      api.seekTo(start+percent/100*(end-start))
+      return
+    }
+    for (const m of moves) {
+      const t = ease(clamp((percent/100-m.at)/m.span))
+      if (m.t === t) continue
+      m.t = t
+      api.translate(m.id,m.from.map((v,i)=>v+(m.to[i]-v)*t),{duration:0})
+    }
+  }
+  function look(duration=.6) {
+    let [eye,target] = (opened ? device.open : device.closed) || initial
+    const ratio = frame.clientWidth/(frame.clientHeight || 1)
+    const k = (device.fit || 1)*(1+(device.narrow-1)*clamp((1.35-ratio)/.4))
+    const d = eye.map((v,i)=>(v-target[i])*k)
+    if (flipped) { d[0] *= -1; d[1] *= -1 }
+    api.setCameraLookAt(target.map((v,i)=>v+d[i]),target,duration)
+  }
+  const camera = fn => api.getCameraLookAt((err,cam) => { if (!err && cam && !signal.aborted) fn(cam.position,cam.target) })
+
+  const control = {
+    film:Boolean(device.film),
+    get indexedNodes() { return owner.size },
+    get emptyParts() { return parts.filter((_,i)=>!groups[i].length).map(p=>p.name) },
+    flip() {
+      flipped = !flipped
+      camera((p,t) => api.setCameraLookAt([2*t[0]-p[0],2*t[1]-p[1],p[2]],t,.65))
+    },
+    reset() { flipped = false; look() },
+    zoom(factor) {
+      camera((p,t) => api.setCameraLookAt(t.map((v,i)=>v+(p[i]-v)/factor),t,.35))
+    },
+    update({percent,hidden,isolated,xray}) {
+      if (signal.aborted) return
+      if (last !== percent) {
+        last = percent
+        pose(percent)
+      }
+      if (wired !== xray) {
+        wired = xray
+        api.setWireframe(xray,{color:'FF7625AA'})
+      }
+      const wasOpen = opened
+      opened = percent >= 25
+      const next = isolated+'/'+[...hidden]
+      if (visibility !== next) {
+        const first = visibility === undefined
+        visibility = next
+        groups.forEach((ids,id) => {
+          const visible = isolated < 0 ? !hidden.has(id) : isolated === id
+          for (const node of ids) visible ? api.show(node) : api.hide(node)
+        })
+        if (isolated >= 0) api.focusOnVisibleGeometries()
+        else look(first ? 0 : .5)
+      } else if (wasOpen !== opened && isolated < 0) look()
+    }
+  }
+
+  return new Promise((resolve,reject) => {
+    const timeout = setTimeout(fail,45000)
+    function fail() {
+      clearTimeout(timeout)
+      reject(new Error('Sketchfab indisponible'))
+    }
+    signal.addEventListener('abort',() => {
+      api?.stop()
+      fail()
+    },{once:true})
+    new window.Sketchfab('1.12.1',frame).init(device.uid,{
+      autostart:1,ui_infos:0,ui_stop:0,ui_hint:0,ui_help:0,ui_settings:0,ui_inspector:0,ui_vr:0,ui_ar:0,
+      ui_fullscreen:0,ui_annotations:0,ui_animations:0,ui_general_controls:0,ui_theme:'dark',camera:0,
+      success(client) {
+        if (signal.aborted) return
+        api = client
+        api.addEventListener('viewerready',() => {
+          if (signal.aborted) return
+          if (device.film) api.pause()
+          api.setBackground({color:device.background || [.067,.067,.082]})
+          api.setPostProcessing({vignetteEnable:false})
+          if (device.exposure) api.setEnvironment({exposure:device.exposure,shadowEnabled:false})
+          if (device.titanium) titanium(api)
+          api.getCameraLookAt((_,cam) => {
+            initial = [cam.position,cam.target]
+            api.getSceneGraph((err,graph) => {
+              if (signal.aborted) return
+              if (err || !graph) return fail()
+              index(graph)
+              for (const node of extras) api.hide(node)
+              clearTimeout(timeout)
+              resolve(control)
+            })
+          })
+          api.addEventListener('click',info => {
+            const id = owner.get(info?.instanceID)
+            if (id != null && !signal.aborted) onSelect(id)
+          },{pick:'fast'})
+        })
+        api.start()
+      },
+      error:fail
+    })
+  })
+}
+
+function titanium(api) {
+  const finish = {
+    mat_color_body:[[.058,.062,.072],.72,.36],
+    mat_color_housing:[[.095,.1,.115],.84,.28],
+    mat_color_plastic:[[.045,.048,.056]]
+  }
+  api.getMaterialList((err,materials) => {
+    if (err || !materials) return
+    for (const m of materials) {
+      const [color,metal,rough] = finish[m.name] || []
+      if (!color || !m.channels?.AlbedoPBR) continue
+      m.channels.AlbedoPBR.color = color
+      if (metal && m.channels.MetalnessPBR) m.channels.MetalnessPBR.factor = metal
+      if (rough && m.channels.RoughnessPBR) m.channels.RoughnessPBR.factor = rough
+      api.setMaterial(m)
     }
   })
-  canvas.addEventListener('pointerup',e => {
-    if (lastTap && pointers.has(e.pointerId)) onSelect(pick(e,true))
-    pointers.delete(e.pointerId)
-    lastTap = null
-  })
-  canvas.addEventListener('lostpointercapture',e => pointers.delete(e.pointerId))
-  canvas.addEventListener('pointerleave',stopHover)
-  canvas.addEventListener('wheel',e => {
-    if (document.activeElement !== canvas && !e.ctrlKey) return
-    e.preventDefault()
-    magnify(Math.exp(T.MathUtils.clamp(-e.deltaY*.0018,-.35,.35)))
-  },{passive:false})
-  canvas.addEventListener('keydown',e => {
-    const moves = { ArrowRight:[-.15,0],ArrowLeft:[.15,0],ArrowUp:[0,.15],ArrowDown:[0,-.15] }
-    if (moves[e.key]) rotate(...moves[e.key])
-    else if (e.key==='+' || e.key==='=') magnify(1.2)
-    else if (e.key==='-') magnify(1/1.2)
-    else return
-    e.preventDefault()
-  })
-  canvas.addEventListener('webglcontextlost',onLoss)
-  new ResizeObserver(requestDraw).observe(canvas)
-  return {mount,update,reset,clear,zoom:magnify,flip:()=>rotate(Math.PI,0),requestDraw}
 }

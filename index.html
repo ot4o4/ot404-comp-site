@@ -14,8 +14,8 @@
     <link rel="canonical" href="https://ot404.com/" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=18" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=18" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=19" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=19" />
     <meta name="theme-color" content="#0c0c0e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -219,11 +219,11 @@
 
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/ot404-trap.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/dm-sans-latin.woff2" crossorigin>
-    <link rel="preload" as="image" href="assets/portrait.webp?v=18">
-    <link rel="manifest" href="manifest.webmanifest?v=18">
-    <link rel="stylesheet" href="styles.css?v=18">
-    <script defer src="script.js?v=18"></script>
-    <script type="module" src="assets/atelier/explorer.js?v=18"></script>
+    <link rel="preload" as="image" href="assets/portrait.webp?v=19">
+    <link rel="manifest" href="manifest.webmanifest?v=19">
+    <link rel="stylesheet" href="styles.css?v=19">
+    <script defer src="script.js?v=19"></script>
+    <script type="module" src="assets/atelier/explorer.js?v=19"></script>
   </head>
   <body id="accueil">
     <a href="#contenu" class="skip">Aller au contenu</a>
@@ -249,7 +249,7 @@
               <button id="toggle" aria-controls="menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
             </header>
 
-            <img class="portrait" src="assets/portrait.webp?v=18" width="1200" height="1600" alt="" aria-hidden="true" fetchpriority="high" decoding="sync">
+            <img class="portrait" src="assets/portrait.webp?v=19" width="1200" height="1600" alt="" aria-hidden="true" fetchpriority="high" decoding="sync">
 
             <div class="intro">
               <a class="location" href="#contact">
@@ -292,19 +292,23 @@
           </div>
           <div class="device-picker" role="group" aria-label="Appareil à explorer">
             <button type="button" data-device="phone" aria-pressed="true">
-              <img loading="lazy" width="256" height="168" src="assets/atelier/phone-small.webp" alt="">
+              <img loading="lazy" width="256" height="144" src="https://media.sketchfab.com/models/708eaa5d195544918e5f70b69eedcdfa/thumbnails/90ba1f6a0c1f4264bba3727b51394fdc/9885ace72a6546428958c3da123bf5e4.jpeg" alt="">
               <span>iPhone 12</span>
             </button>
-            <button type="button" data-device="laptop" aria-pressed="false">
-              <img loading="lazy" width="256" height="168" src="assets/atelier/laptop-small.webp" alt="">
-              <span>Ordinateur</span>
+            <button type="button" data-device="android" aria-pressed="false">
+              <img loading="lazy" width="256" height="144" src="https://media.sketchfab.com/models/d8b40a6562b548e28d43a996bafa047d/thumbnails/1785493f8a7341b98d5e2e491c101c3b/39f8def4e57f456086c26c50e4e2aa50.jpeg" alt="">
+              <span>Android</span>
             </button>
-            <button type="button" data-device="console" aria-pressed="false">
-              <img loading="lazy" width="256" height="168" src="assets/atelier/console-small.webp" alt="">
-              <span>Console</span>
+            <button type="button" data-device="pc" aria-pressed="false">
+              <img loading="lazy" width="256" height="144" src="https://media.sketchfab.com/models/bd6fb0ed93f3475b890a099fedecf351/thumbnails/044fa172a0a943d1ac28d63d8d79ef7f/3b607b2f760444958efa3bab2936044d.jpeg" alt="">
+              <span>PC fixe</span>
+            </button>
+            <button type="button" data-device="pad" aria-pressed="false">
+              <img loading="lazy" width="256" height="144" src="https://media.sketchfab.com/models/67de9f8ec85c4913a1d04061d8a2bf90/thumbnails/aeebe94d196142fca7f3a1dd77df5ce6/e630d8c4f8dc4925ae3903f2ad9adc39.jpeg" alt="">
+              <span>Manette</span>
             </button>
             <button type="button" data-device="headphones" aria-pressed="false">
-              <img loading="lazy" width="256" height="168" src="assets/atelier/headphones-small.webp" alt="">
+              <img loading="lazy" width="256" height="144" src="https://media.sketchfab.com/models/34c3711e43d847499d09453b02555fb1/thumbnails/57f8cee45cee4dfbb32b83efa90567b7/13d3429bd9e8433d9111f7cf313fca8c.jpeg" alt="">
               <span>Casque</span>
             </button>
           </div>
@@ -323,8 +327,7 @@
               </div>
 
               <div class="sf-viewport">
-                <img id="device-still" loading="lazy" src="assets/atelier/phone-1.webp" alt="iPhone 12 en vue éclatée">
-                <canvas id="device-canvas" tabindex="0" role="img" aria-label="Modèle interactif. Flèches pour tourner, touches plus et moins pour zoomer." hidden></canvas>
+                <img id="device-still" loading="lazy" src="https://media.sketchfab.com/models/708eaa5d195544918e5f70b69eedcdfa/thumbnails/90ba1f6a0c1f4264bba3727b51394fdc/d3ae3746153b487195c91e334425fb24.jpeg" alt="iPhone 12">
                 <iframe hidden
                   id="phone-frame"
                   title="Modèle 3D interactif d’un smartphone démontable"
@@ -357,8 +360,7 @@
               </div>
               <div class="stage-hint">
                 <span id="device-help">Glissez pour tourner · Pincez ou utilisez les boutons pour zoomer</span>
-                <button type="button" id="phone-hd" aria-pressed="false">Modèle détaillé sur Sketchfab</button>
-                <span class="stage-credit" hidden>Modèle 3D <a href="https://sketchfab.com/3d-models/iphone-12-teardown-708eaa5d195544918e5f70b69eedcdfa" target="_blank" rel="noopener">iPhone 12 Teardown</a> par Peter_D (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>)</span>
+                <span class="stage-credit"></span>
               </div>
             </div>
             <aside class="inspector" aria-label="Composants">
@@ -549,7 +551,7 @@
           </div>
           <form id="repairForm" action="https://wa.me/221772947958" method="get">
             <div class="fields">
-              <label>Appareil ou service<select id="type"><option value="mobile">Téléphone</option><option value="tablet">Tablette</option><option value="chip">Microsoudure</option><option value="pc">Ordinateur</option><option value="console">Console portable</option><option value="headphones">Casque audio</option><option value="other">Autre appareil</option></select></label>
+              <label>Appareil ou service<select id="type"><option value="mobile">Téléphone</option><option value="tablet">Tablette</option><option value="chip">Microsoudure</option><option value="pc">Ordinateur</option><option value="console">Console ou manette</option><option value="headphones">Casque audio</option><option value="other">Autre appareil</option></select></label>
               <label>Demande<select id="priority"><option>Devis</option><option>Réparation</option><option>Urgence</option></select></label>
             </div>
             <label>Marque et modèle (facultatif)<input type="text" id="model" placeholder="Ex. Samsung Galaxy A55" maxlength="100"></label>

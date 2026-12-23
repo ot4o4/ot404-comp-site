@@ -1,21 +1,18 @@
+import {devices} from './devices.js?v=19'
+
 const section = document.querySelector('#explorer')
 const get = selector => section.querySelector(selector)
 const all = selector => Array.from(section.querySelectorAll(selector))
-const canvas = get('#device-canvas'), still = get('#device-still'), status = get('#phone-status')
+const still = get('#device-still'), status = get('#phone-status')
 const chips = get('#part-chips'), details = get('#part-detail'), tip = get('#phone-tooltip')
 const slider = get('#explode-slider'), play = get('[data-action="play"]')
-const restore = get('#restore-parts-btn'), hd = get('#phone-hd'), frame = get('#phone-frame')
+const restore = get('#restore-parts-btn')
 const picker = all('[data-device]'), modes = all('[data-mode]')
-const devices = {
-  phone: { name:'iPhone 12', type:'mobile' },
-  laptop: { name:'Ordinateur portable', type:'pc' },
-  console: { name:'Console portable', type:'console' },
-  headphones: { name:'Casque audio', type:'headphones' }
-}
 const motion = matchMedia('(prefers-reduced-motion: no-preference)')
 const state = {device:'phone', percent:100, index:-1, isolated:-1, hidden:new Set(), xray:false}
-let parts = [], viewer, local, remote, generation = 0, animation = 0, destination = 100
-let hoverTimer, lastPercent, launched = false, failed = false
+let frame = get('#phone-frame'), credit = get('.stage-credit')
+let parts = [], viewer, session, generation = 0, animation = 0, destination = 100
+let hoverTimer, lastPercent, launched = false
 const pad = n => String(n).padStart(2,'0')
 const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>'
 function showTip(text, duration = 0) {
@@ -31,12 +28,6 @@ function pressed(el,on) {
 function mode() {
   return state.xray ? 'xray' : state.percent > 0 ? 'exploded' : 'assembled'
 }
-function staticView() {
-  const exploded = state.percent >= 50
-  const src = `assets/atelier/${state.device}-${+exploded}.webp`
-  if (still.getAttribute('src') !== src) still.src = src
-  still.alt = devices[state.device].name + (exploded ? ' en vue éclatée' : ' en vue assemblée')
-}
 function progress() {
   const n = Math.round(state.percent)
   if (lastPercent !== n) {
@@ -44,8 +35,7 @@ function progress() {
     get('#explode-val').value = n+'%'
     lastPercent = n
   }
-  if (viewer) viewer.update(state)
-  else if (!remote) staticView()
+  viewer?.update(state)
 }
 function nextPosition() {
   return state.percent >= 99.9 || (destination === 0 && state.percent > 0) ? 0 : 100
@@ -106,7 +96,7 @@ function changeMode(next) {
   showAll()
   state.xray = next === 'xray'
   const target = state.xray ? 34 : next === 'assembled' ? 0 : 100
-  transition(target, motion.matches && !remote ? 540 : 0)
+  transition(target, motion.matches && !viewer?.film ? 900 : 0)
   refreshPanel()
 }
 function playAnimation() {
@@ -114,7 +104,7 @@ function playAnimation() {
   showAll()
   state.xray = false
   const to = nextPosition()
-  transition(to,Math.max(450,Math.abs(state.percent-to)*(remote ? 82 : 32)))
+  transition(to,Math.max(450,Math.abs(state.percent-to)*(state.device === 'phone' ? 82 : 38)))
   refreshPanel()
 }
 function refreshPanel() {
@@ -201,7 +191,7 @@ function renderDetail(focus) {
     get('[data-report-part]').onclick = () => {
       fullscreen(false)
       const type = devices[state.device].type
-      const issue = (state.device === 'phone' ? 'iPhone 12 · ' : '') + p.name
+      const issue = devices[state.device].issue + ' · ' + p.name
       document.getElementById('repairForm').dispatchEvent(new CustomEvent('quote-part',{detail:{type,issue}}))
     }
     if (focus) get('.part-card h3').focus({preventScroll:true})
@@ -217,7 +207,7 @@ function selectPart(index,fromList=false) {
   state.index = index
   if (index >= 0 && !fromList) showTip(parts[index].short || parts[index].name,1700)
   renderDetail(fromList)
-  if (fromList && state.percent < 15 && !state.xray) transition(100,motion.matches ? 450 : 0)
+  if (fromList && state.percent < 15 && !state.xray) transition(100,motion.matches ? 900 : 0)
   else controls()
   if (index >= 0 && matchMedia('(max-width: 980px)').matches) {
     const box = get('.inspector').getBoundingClientRect()
@@ -228,26 +218,35 @@ function selectPart(index,fromList=false) {
     }
   }
 }
-function unavailable(message) {
+function unavailable() {
   stop()
   viewer = null
-  canvas.hidden = frame.hidden = true
+  frame.hidden = true
   still.hidden = false
   status.hidden = true
-  get('#device-help').classList.add('fallback')
-  get('#device-help').textContent = message
+  const help = get('#device-help')
+  help.classList.add('fallback')
+  help.innerHTML = 'La 3D n’a pas pu se charger. <button type="button">Réessayer</button>'
+  help.querySelector('button').onclick = () => openDevice(state.device)
   controls()
   refreshPanel()
 }
-
+// Chaque appareil reçoit une iframe neuve pour libérer la mémoire du précédent.
+function renewFrame() {
+  const next = frame.cloneNode(false)
+  next.removeAttribute('src')
+  next.title = 'Modèle 3D · ' + devices[state.device].name
+  next.hidden = false
+  frame.replaceWith(next)
+  frame = next
+}
 async function openDevice(key,percent=100) {
   if (!Object.prototype.hasOwnProperty.call(devices,key)) return
   launched = true
-  const epoch = ++generation
+  const epoch = ++generation, device = devices[key]
   stop()
-  remote?.abort()
-  remote = null
-  local?.clear()
+  session?.abort()
+  session = new AbortController()
   viewer = null
   state.device = key
   state.percent = percent
@@ -255,82 +254,35 @@ async function openDevice(key,percent=100) {
   destination = 100
   state.xray = false
   showAll()
-  parts = []
+  parts = device.parts
   showTip('')
   renderList()
   renderDetail()
   picker.forEach(button=>pressed(button,button.dataset.device===key))
-  get('.engine-badge').textContent = devices[key].name
-  hd.hidden = key !== 'phone'
-  pressed(hd,false)
-  hd.textContent = 'Modèle détaillé sur Sketchfab'
-  get('.stage-credit').hidden = true
+  const tab = picker.find(button=>button.dataset.device === key), row = tab.parentElement
+  row.scrollTo({left:tab.offsetLeft-row.offsetLeft-(row.clientWidth-tab.offsetWidth)/2,behavior:motion.matches ? 'smooth' : 'instant'})
+  get('.engine-badge').textContent = device.name
+  credit.innerHTML = `Modèle 3D <a href="${device.link}" target="_blank" rel="noopener">${device.title}</a> par ${device.author}, sur Sketchfab`
+  still.src = device.poster
+  still.alt = device.name
   still.hidden = status.hidden = false
-  canvas.hidden = frame.hidden = true
   status.textContent = 'Chargement de la 3D…'
+  const help = get('#device-help')
+  help.classList.remove('fallback')
+  help.textContent = 'Glissez pour tourner · Pincez pour zoomer · Touchez une pièce'
+  renewFrame()
   controls()
   try {
-    const [engine, modelModule, phone] = await Promise.all([
-      import('./viewer.js'),import(`./${key}.js`), key === 'phone' ? import('../phone3d.js') : null
-    ])
+    const {loadViewer} = await import('./viewer.js?v=19')
     if (epoch !== generation) return
-    const model = modelModule.createDevice(engine.T,()=>local?.requestDraw())
-    parts = phone?.PARTS || model.parts
-    renderList()
-    if (failed || !window.WebGL2RenderingContext) throw new Error('WebGL indisponible')
-    local ||= engine.createViewer(canvas,i=>selectPart(i),i=>showTip(parts[i]?.short || parts[i]?.name),()=>{
-      failed = true
-      if (!remote) unavailable('Rendu 3D interrompu. Rechargez la page ou consultez les vues fixes.')
-    })
-    local.mount(model)
-    viewer = local
-    canvas.hidden = false
-    get('#device-help').classList.remove('fallback')
-    get('#device-help').textContent = 'Glissez pour tourner · Pincez ou utilisez + et − pour zoomer'
-    controls()
-    refreshPanel()
-    requestAnimationFrame(()=>{
-      if (epoch !== generation) return
-      still.hidden = status.hidden = true
-    })
-  } catch (err) {
-    if (epoch !== generation) return
-    if (parts.length && !local) failed = true
-    unavailable(parts.length ? 'Vue fixe · Choisissez une pièce pour consulter sa fiche.' : 'Vue fixe · Reconnectez-vous pour charger la 3D.')
-    if (!parts.length) get('#part-count').textContent = 'Hors ligne'
-  }
-}
-
-hd.onclick = async () => {
-  if (remote) return openDevice('phone',state.percent)
-  const epoch = ++generation
-  stop()
-  remote = new AbortController()
-  const {signal} = remote
-  viewer = null
-  pressed(hd,true)
-  hd.textContent = 'Retour à la vue locale'
-  canvas.hidden = still.hidden = true
-  frame.hidden = status.hidden = get('.stage-credit').hidden = false
-  get('#device-help').textContent = ''
-  status.textContent = 'Chargement du modèle Sketchfab…'
-  controls()
-  refreshPanel()
-  try {
-    const {PARTS,loadSketchfab} = await import('../phone3d.js')
-    if (signal.aborted) return
-    parts = PARTS
-    renderList()
-    const result = await loadSketchfab(frame,i=>selectPart(i),signal)
+    const result = await loadViewer(frame,device,i=>selectPart(i),session.signal)
     if (epoch !== generation) return
     viewer = result
-    status.hidden = still.hidden = true
     controls()
     refreshPanel()
+    setTimeout(()=>{ if (epoch === generation) still.hidden = status.hidden = true },350)
   } catch {
-    if (epoch !== generation) return
-    await openDevice('phone',state.percent)
-    if (generation === epoch+1) showTip('Sketchfab indisponible · Vue locale',3500)
+    if (epoch === generation) unavailable()
   }
 }
 function fullscreen(active) {
@@ -382,7 +334,7 @@ window.ot404Explorer = {
   selectPart, setMode:changeMode,
   getState:()=>({device:state.device,ready:!!viewer,mode:mode(),explodePct:state.percent,
     selectedPart:state.index, isolatedPart:state.isolated,hiddenCount:state.hidden.size,
-    indexedNodes:viewer?.indexedNodes ?? parts.length})
+    indexedNodes:viewer?.indexedNodes ?? 0,emptyParts:viewer?.emptyParts})
 }
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(([entry])=>{
