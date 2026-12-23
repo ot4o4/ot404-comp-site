@@ -39,6 +39,11 @@ function updateHours(now = new Date()) {
     node.classList.toggle('open', isOpen);
     node.textContent = label;
   });
+  const today = day === 5 ? 1 : day === 6 || day === 0 ? 2 : 0;
+  document.querySelectorAll('#contact dl > div').forEach((row, index) => {
+    if (index === today) row.setAttribute('aria-current', 'date');
+    else row.removeAttribute('aria-current');
+  });
 }
 updateHours();
 setInterval(updateHours, 60000);
@@ -263,22 +268,54 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
     },
     { rootMargin: '0px 0px -7%' }
   );
-  document
-    .querySelectorAll(
-      '.section h2, .section-head p, .editorial p, .gallery > *, .device-picker, .explorer-shell > *,' +
-        '.list > details, .project-row, .reviews > *, #repairForm'
+  // Le titre de l’atelier s’allume mot à mot, au rythme du défilement.
+  const litTitle = $('#expertise h2');
+  if (CSS.supports('animation-timeline: view()')) {
+    const words = litTitle.textContent.trim().split(/\s+/);
+    litTitle.replaceChildren(
+      ...words.flatMap((word, index) => {
+        const span = document.createElement('span');
+        span.textContent = word;
+        span.style.setProperty('--i', index);
+        return index ? [' ', span] : [span];
+      })
+    );
+    litTitle.classList.add('lit');
+  }
+  const blocks = [
+    ...document.querySelectorAll(
+      '.section h2:not(.lit), .section-head p, .steps, .editorial p, .gallery > *, .device-picker, .explorer-shell > *,' +
+        '.list > details, .project-row, .reviews > *, #repairForm, #contact dl > div, #contact .actions, footer .row > *'
     )
-    .forEach(block => {
-      if (block.getBoundingClientRect().top < innerHeight) return;
-      block.classList.add('waiting');
-      entrances.observe(block);
-    });
+  ];
+  // Toutes les mesures d’abord, les changements ensuite : la page n’est calculée qu’une fois.
+  const below = blocks.map(block => block.getBoundingClientRect().top >= innerHeight);
+  blocks.forEach((block, index) => {
+    if (!below[index]) return;
+    block.classList.add('waiting');
+    entrances.observe(block);
+  });
   // Le clavier ne doit jamais atteindre un bloc encore masqué.
   document.addEventListener('focusin', event => {
     event.target.closest('.waiting')?.classList.remove('waiting');
   });
 
   const hero = $('.hero');
+  // Quelques étincelles de soudure montent derrière le portrait.
+  const sparks = document.createElement('div');
+  sparks.className = 'sparks';
+  sparks.setAttribute('aria-hidden', 'true');
+  for (let index = 0; index < (innerWidth > 700 ? 16 : 8); index++) {
+    const spark = document.createElement('i');
+    const near = Math.random();
+    spark.style.cssText =
+      `left:${(34 + Math.random() * 64).toFixed(1)}%;--size:${(3 + near * 4).toFixed(1)}px;` +
+      `--drift:${(Math.random() * 120 - 60).toFixed(0)}px;--time:${(9 - near * 4).toFixed(1)}s;--start:${(-Math.random() * 9).toFixed(1)}s`;
+    sparks.append(spark);
+  }
+  $('.frame').prepend(sparks);
+  new IntersectionObserver(([entry]) => hero.classList.toggle('resting', !entry.isIntersecting)).observe(hero);
+
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let frame = 0;
     const lean = (x, y) => {
@@ -294,4 +331,33 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
     });
     hero.addEventListener('pointerleave', () => lean(0, 0));
   }
+}
+
+// Le fond du mode 3D actif glisse d’un bouton à l’autre.
+const modes = $('.mode-switch');
+if (modes && 'ResizeObserver' in window) {
+  const follow = () => {
+    const active = modes.querySelector('.active');
+    if (!active || !active.offsetWidth) return;
+    modes.style.setProperty('--x', active.offsetLeft + 'px');
+    modes.style.setProperty('--w', active.offsetWidth + 'px');
+    // Réécrire une classe déjà présente relancerait l’observateur sans fin.
+    if (!modes.classList.contains('slides')) modes.classList.add('slides');
+  };
+  new MutationObserver(follow).observe(modes, { subtree: true, attributeFilter: ['class'] });
+  new ResizeObserver(follow).observe(modes);
+}
+
+// Sur téléphone, WhatsApp reste à portée de pouce entre l’accueil et le formulaire.
+const quickChat = $('.quick-chat');
+if (quickChat && 'IntersectionObserver' in window) {
+  const covered = new Set();
+  const watch = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) covered.add(target);
+      else covered.delete(target);
+    }
+    quickChat.classList.toggle('shown', !covered.size);
+  });
+  document.querySelectorAll('.cover, #explorer, #devis, #contact, footer').forEach(zone => watch.observe(zone));
 }

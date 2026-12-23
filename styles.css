@@ -814,7 +814,7 @@ body:has(dialog[open]){overflow:hidden}
 .projects-band,.surface-band{border-top:0;position:relative}
 #faq{border-top:1px solid var(--rule)}
 .repairs summary strong{font-size:clamp(17px,1.35vw,21px)}
-input,select,textarea{border:1px solid #47474b;background:#17171a;border-radius:9px}
+input,select,textarea{border:1px solid #47474b;background-color:#17171a;border-radius:9px}
 .attach:focus-within{outline:2px solid var(--accent);outline-offset:4px}
 #repairForm .btn{justify-self:start}
 .pill{font-size:16px;padding:0 19px;min-height:46px;gap:12px}
@@ -1133,3 +1133,98 @@ input,select,textarea{border:1px solid #47474b;background:#17171a;border-radius:
 }
 @media(max-width:700px){.film video{aspect-ratio:4/5}}
 @media(prefers-reduced-motion:no-preference){.film.in-view video{animation:wipe-in .95s var(--ease-out) var(--delay,0ms) backwards}}
+
+/* Étapes d’une réparation, reliées comme une piste de circuit. */
+.steps{list-style:none;margin:30px 0 0;padding:0;position:relative;max-width:420px}
+.steps li{position:relative;display:grid;gap:3px;padding:0 0 26px 40px}
+.steps li:last-child{padding-bottom:0}
+.steps strong{font-weight:650;font-size:clamp(17px,1.35vw,21px);line-height:1.25}
+.steps span{font-size:15px;line-height:1.4;color:var(--muted)}
+.steps li:before{content:'';position:absolute;left:0;top:4px;width:17px;height:17px;border-radius:50%;border:2px solid var(--accent);background:radial-gradient(circle,var(--accent) 0 3px,var(--bg) 3.6px);z-index:1}
+.steps li:not(:last-child):after{content:'';position:absolute;left:7.5px;top:21px;bottom:-4px;width:2px;background:linear-gradient(var(--accent),#ff762559);transform-origin:top}
+
+/* Horaires du jour, carte et listes déroulantes. */
+#contact dl>[aria-current]{color:var(--accent)}
+#contact dl>[aria-current] :is(dt,dd){color:inherit;font-weight:650}
+#map summary{display:flex;align-items:center;gap:10px;width:fit-content}
+#map summary i{margin-left:0;width:14px}
+#map summary i:is(:before,:after){width:12px;height:1.6px}
+select{
+  appearance:none;padding-right:42px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aca8a2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:18px
+}
+
+/* Fond glissant du mode 3D. */
+.mode-switch{position:relative}
+.mode-switch.slides:before{content:'';position:absolute;left:0;top:50%;height:36px;width:var(--w);transform:translate(var(--x),-50%);border-radius:var(--r-pill);background:#1b1b1c}
+.mode-switch.slides button{position:relative}
+.mode-switch.slides button.active{background:transparent}
+
+/* WhatsApp à portée de pouce, sur téléphone uniquement. */
+.quick-chat{display:none}
+@media(max-width:700px){
+  .quick-chat{
+    position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;width:56px;height:56px;border-radius:50%;
+    display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 24px #0009;
+    visibility:hidden;opacity:0;scale:.6;transition:opacity .2s,scale .35s var(--ease-out),visibility .35s
+  }
+  .quick-chat svg{width:27px;height:27px}
+  .quick-chat.shown{visibility:visible;opacity:1;scale:1}
+}
+@media print{.quick-chat{display:none}}
+
+@keyframes pad-on{from{scale:.2;opacity:0}60%{scale:1.35}}
+@keyframes trace{from{transform:scaleY(0)}}
+@keyframes spark{
+  0%{transform:translate(0,0);opacity:0}12%{opacity:.95}55%{opacity:.6}
+  100%{transform:translate(var(--drift),-72vh) scale(.3);opacity:0}
+}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+@keyframes word-lit{from{opacity:.4}to{opacity:1}}
+@keyframes in-colour{0%{filter:grayscale(1) contrast(1.04)}100%{filter:grayscale(0)}}
+@keyframes beat{50%{scale:1.45;opacity:.55}}
+
+@media(prefers-reduced-motion:no-preference){
+  .steps.in-view{animation:none}
+  .steps.in-view li{animation:rise-in .6s var(--ease-out) backwards;animation-delay:calc(var(--n)*.32s)}
+  .steps li:nth-child(1){--n:0}.steps li:nth-child(2){--n:1}.steps li:nth-child(3){--n:2}.steps li:nth-child(4){--n:3}
+  .steps.in-view li:before{animation:pad-on .55s var(--ease-out) backwards;animation-delay:calc(var(--n)*.32s + .1s)}
+  .steps.in-view li:after{animation:trace .4s ease-out backwards;animation-delay:calc(var(--n)*.32s + .3s)}
+
+  .sparks{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+  .sparks i{
+    position:absolute;bottom:4%;width:var(--size);height:var(--size);border-radius:50%;
+    background:#ffd9a0;box-shadow:0 0 calc(var(--size)*2.4) #ff9a3c;animation:spark var(--time) linear var(--start) infinite
+  }
+  .resting .sparks i,.resting .frame:before{animation-play-state:paused}
+
+  .sf-viewport:has(#phone-status:not([hidden])):before{
+    display:block;z-index:3;mask-image:none;
+    background:linear-gradient(transparent 62%,#ff762538 99%,#ff9a48 99.4%) 0 0/100% 100% no-repeat;animation:scan 2.2s ease-in-out infinite
+  }
+  #device-still{transition:opacity .55s ease,display .55s allow-discrete}
+  #device-still[hidden]{opacity:0}
+  .mode-switch.slides:before{transition:transform .35s var(--ease-out),width .35s var(--ease-out)}
+  .mode-switch.slides button{transition:color .25s}
+  .status.open:before{animation:beat 2s ease-in-out infinite}
+
+  @supports selector(::details-content){
+    html{interpolate-size:allow-keywords}
+    .list details::details-content{height:0;overflow:clip;transition:height .38s var(--ease-out),content-visibility .38s allow-discrete}
+    .list details[open]::details-content{height:auto}
+    .repairs summary{transition:padding .38s var(--ease-out)}
+  }
+  @supports(animation-timeline:view()){
+    .lit{view-timeline:--lit block}
+    .lit span{animation:word-lit linear both;animation-timeline:--lit;animation-range:cover calc(8% + var(--i)*6%) cover calc(20% + var(--i)*6%)}
+    @media(hover:none){
+      .gallery .in-view img{
+        animation:wipe-in .95s var(--ease-out) var(--delay,0ms) backwards,in-colour linear both;
+        animation-timeline:auto,view();animation-range:normal,cover 25% cover 50%
+      }
+    }
+  }
+}
+/* Sur téléphone, le grain se pose sans mélange : le défilement reste fluide. */
+@media(max-width:700px){.hero:after{mix-blend-mode:normal;opacity:.05}}

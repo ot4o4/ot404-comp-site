@@ -1,10 +1,10 @@
-const version = 'ot404-v24';
+const version = 'ot404-v25';
 const files = [
-  './','./404.html','./styles.css?v=24','./script.js?v=24','./favicon.svg?v=24',
-  './manifest.webmanifest?v=24','./assets/atelier/explorer.js?v=24',
+  './','./404.html','./styles.css?v=25','./script.js?v=25','./favicon.svg?v=25',
+  './manifest.webmanifest?v=25','./assets/atelier/explorer.js?v=25',
   './assets/logo-ot404comp.png','./assets/fonts/ot404-trap.woff2','./assets/fonts/dm-sans-latin.woff2',
-  './assets/apple-touch-icon.png?v=24','./assets/portrait.webp?v=24','./assets/circuit-board-ot404.jpg',
-  './assets/technicien-ot404.jpg','./assets/poster-microsoudure.jpg'
+  './assets/apple-touch-icon.png?v=25','./assets/portrait.webp?v=25','./assets/circuit-board-ot404.webp',
+  './assets/technicien-ot404.jpg','./assets/poster-microsoudure.webp'
 ];
 const absolute = path => new URL(path,self.registration.scope).href;
 const allowed = new Set(files.map(absolute));
