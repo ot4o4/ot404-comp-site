@@ -1,5 +1,8 @@
 // Explorateur 3D : la scène vient de js/stage.js (three.js), les textes de pieces.js.
-import {devices} from './pieces.js?v=41'
+import {devices} from './pieces.js?v=43'
+import {cartes} from './puces.js?v=43'
+
+cartes(devices)
 
 const root = document.getElementById('explorer')
 const $ = q => root.querySelector(q)
@@ -10,12 +13,18 @@ let key = 'phone', current = -1, stage, loading, target = 1, busy = 0, timer
 
 const el = (name,props = {},...kids) => { const e = Object.assign(document.createElement(name),props); e.append(...kids); return e }
 const data = () => devices[key]
+// Retour de la carte mère vers l’appareil entier.
+const retour = el('button',{type:'button',className:'at-return',hidden:true})
+side.prepend(retour)
+retour.addEventListener('click',() => show(data().parent))
+function refermer() { clearTimeout(timer); if (current >= 0) select(-1); stage?.reset(); open(0,2600) }
 
 function texts() {
   const d = data()
   $('.at-line').textContent = d.line
   $('.at-credit').textContent = `Modèle dessiné par OT404 d’après ${d.source}. Les petits composants sont simplifiés.`
-  root.querySelectorAll('[data-device]').forEach(b => b.setAttribute('aria-pressed',b.dataset.device === key))
+  root.querySelectorAll('[data-device]').forEach(b => b.setAttribute('aria-pressed',b.dataset.device === (d.parent || key)))
+  retour.hidden = !d.parent; if (d.parent) retour.textContent = `Revenir à l’appareil : ${devices[d.parent].label}`
   list.replaceChildren(...d.parts.map((p,i) => {
     const b = el('button',{type:'button',textContent:p.name})
     b.addEventListener('click',() => select(i,true))
@@ -43,16 +52,19 @@ function select(i,focus) {
     const items = a => el('ul',{},...a.map(t => el('li',{textContent:t})))
     const title = el('h3',{textContent:p.name,tabIndex:-1})
     const step = (d,label) => { const b = el('button',{type:'button',className:'at-text',textContent:label}); b.addEventListener('click',() => select((current+d+data().parts.length)%data().parts.length,true)); return b }
-    const back = el('button',{type:'button',className:'at-text',textContent:'Toutes les pièces'}), ask = el('button',{type:'button',className:'at-ask',textContent:'Décrire ma panne'})
+    const back = el('button',{type:'button',className:'at-text',textContent:'Toutes les pièces'}), close = el('button',{type:'button',className:'at-text',textContent:'Refermer'}), ask = el('button',{type:'button',className:'at-ask',textContent:'Décrire ma panne'})
     back.addEventListener('click',() => select(-1,true))
+    close.addEventListener('click',refermer)
+    const board = p.carte ? [el('button',{type:'button',className:'at-board',textContent:p.id === 'carte' && key === 'headphones' ? 'Démonter les cartes' : 'Démonter la carte mère'})] : []
+    board[0]?.addEventListener('click',() => show(p.carte))
     ask.addEventListener('click',() => document.getElementById('repairForm').dispatchEvent(new CustomEvent('quote-part',{detail:{type:data().type,issue:data().issue+' · '+p.name}})))
     panel.replaceChildren(
-      title,el('p',{className:'at-def',textContent:p.definition}),
+      title,el('p',{className:'at-def',textContent:p.definition}),...board,
       el('h4',{textContent:'Symptômes fréquents'}),items(p.symptoms),
       el('h4',{textContent:'Pannes fréquentes'}),items(p.faults),
       el('h4',{textContent:'À l’atelier'}),el('p',{textContent:p.repair}),
       el('h4',{textContent:'Bon réflexe'}),el('p',{textContent:p.tip}),
-      el('div',{className:'at-moves'},ask,step(-1,'Précédente'),step(1,'Suivante'),back))
+      el('div',{className:'at-moves'},ask,step(-1,'Précédente'),step(1,'Suivante'),back,close))
     side.scrollTop = 0
     if (focus) title.focus({preventScroll:true})
   } else if (focus) list.children[Math.max(before,0)]?.firstChild.focus({preventScroll:true})
@@ -63,7 +75,8 @@ function select(i,focus) {
 }
 function open(to,ms) {
   target = to
-  play.textContent = to > .5 ? 'Remonter' : 'Démonter'
+  play.textContent = to > .5 ? 'Refermer' : 'Démonter'
+  play.classList.toggle('is-open',to > .5)
   stage?.explode(to,ms)
   if (!stage) slider.value = to*100
 }
@@ -78,7 +91,7 @@ async function show(next,intro) {
   key = next; current = -1
   clearTimeout(timer)
   texts(); select(-1); xray.setAttribute('aria-pressed','false')
-  still.src = `assets/atelier/still/${key}.webp?v=41`; still.alt = `${data().name} démonté, ses pièces en suspension`
+  still.src = `assets/atelier/still/${key}.webp?v=43`; still.alt = `${data().name} démonté, ses pièces en suspension`
   if (!stage) return
   host.classList.remove('is-live')
   if (!intro) await new Promise(r => setTimeout(r,reduced ? 0 : 260))
@@ -86,14 +99,14 @@ async function show(next,intro) {
   try { if (!await stage.load(key,reduced ? 1 : 0)) return } catch { fail(); return }
   // L’ordre des fiches et celui du modèle diffèrent : on passe par l’identifiant.
   room(); stage.reset(); host.classList.add('is-live'); root.classList.remove('is-loading'); status.hidden = true
-  if (reduced) open(1); else { target = 1; play.textContent = 'Remonter'; timer = setTimeout(() => open(1,3600),intro ? 1500 : 900) }
+  if (reduced) open(1); else { target = 1; play.textContent = 'Refermer'; play.classList.add('is-open'); timer = setTimeout(() => open(1,3600),intro ? 1500 : 900) }
 }
 function fail() { stage = undefined; host.classList.remove('is-live'); root.classList.remove('is-loading'); root.classList.add('is-flat'); status.hidden = false; status.textContent = 'Votre navigateur n’affiche pas la 3D. Choisissez une pièce dans la liste.' }
 function start() {
   return loading ||= (async () => {
     status.hidden = false; root.classList.add('is-loading')
     try {
-      const {createStage} = await import('./js/stage.js?v=41')
+      const {createStage} = await import('./js/stage.js?v=43')
       const photo = new Image(); photo.src = 'assets/portrait.webp'
       const raw = await createStage(host,{photo,reduced,onPick:i => { const id = raw.parts[i]; const n = data().parts.findIndex(p => p.id === id); if (n >= 0) select(n); else if (current >= 0) select(-1) },onHover(){},onFrame:frame,onFree:on => { $('[data-act="reset"]').hidden = !on; if (on) $('.at-hint').classList.add('is-done') }})
       const index = i => i < 0 ? -1 : raw.parts.indexOf(data().parts[i].id)
@@ -107,7 +120,7 @@ root.querySelectorAll('[data-device]').forEach(b => b.addEventListener('click',(
 slider.addEventListener('input',() => { clearTimeout(timer); open(slider.value/100,0) })
 root.querySelector('.at-controls').addEventListener('click',e => {
   const act = e.target.closest('[data-act]')?.dataset.act
-  if (act === 'play') { clearTimeout(timer); if (current >= 0) select(-1); open(target > .5 ? 0 : 1,2600) }
+  if (act === 'play') { if (target > .5) refermer(); else { clearTimeout(timer); open(1,2600) } }
   if (act === 'xray') { const on = xray.getAttribute('aria-pressed') !== 'true'; xray.setAttribute('aria-pressed',on); if (current >= 0) select(-1); stage?.xray(on) }
   if (act === 'turn') stage?.turn(Math.PI)
   if (act === 'reset') { stage?.reset() }
