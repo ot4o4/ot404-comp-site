@@ -29,7 +29,7 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-padding-top:28px;scroll-behavior:smooth;overflow-x:clip}
+html{-webkit-tap-highlight-color:transparent;scroll-padding-top:28px;scroll-behavior:smooth;overflow-x:clip}
 body{
   margin:0;
   overflow-x:clip;
@@ -46,6 +46,8 @@ button{background:none;padding:0;border:none}
 button,summary,select{cursor:pointer}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 img{display:block;height:auto;width:100%}
+/* Au doigt : léger voile à l’appui, à la place du rectangle bleu du navigateur. */
+@media (hover:none){:is(a,button,summary):active{opacity:.7}}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 ::selection{background:var(--accent);color:var(--accent-ink)}
 
