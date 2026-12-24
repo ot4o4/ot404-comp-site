@@ -1,5 +1,5 @@
 // Explorateur 3D : la scène vient de js/stage.js (three.js), les textes de pieces.js.
-import {devices} from './pieces.js?v=34'
+import {devices} from './pieces.js?v=38'
 
 const root = document.getElementById('explorer')
 const $ = q => root.querySelector(q)
@@ -78,7 +78,7 @@ async function show(next,intro) {
   key = next; current = -1
   clearTimeout(timer)
   texts(); select(-1); xray.setAttribute('aria-pressed','false')
-  still.src = `assets/atelier/still/${key}.webp?v=34`; still.alt = `${data().name} démonté, ses pièces en suspension`
+  still.src = `assets/atelier/still/${key}.webp?v=38`; still.alt = `${data().name} démonté, ses pièces en suspension`
   if (!stage) return
   host.classList.remove('is-live')
   if (!intro) await new Promise(r => setTimeout(r,reduced ? 0 : 260))
@@ -93,7 +93,7 @@ function start() {
   return loading ||= (async () => {
     status.hidden = false; root.classList.add('is-loading')
     try {
-      const {createStage} = await import('./js/stage.js?v=34')
+      const {createStage} = await import('./js/stage.js?v=38')
       const photo = new Image(); photo.src = 'assets/portrait.webp'
       const raw = await createStage(host,{photo,reduced,onPick:i => { const id = raw.parts[i]; const n = data().parts.findIndex(p => p.id === id); if (n >= 0) select(n); else if (current >= 0) select(-1) },onHover(){},onFrame:frame,onFree:on => { $('[data-act="reset"]').hidden = !on; if (on) $('.at-hint').classList.add('is-done') }})
       const index = i => i < 0 ? -1 : raw.parts.indexOf(data().parts[i].id)
