@@ -1,7 +1,7 @@
 // Le portrait de l’accueil se tourne vers le visiteur à l’ouverture de la page, puis suit la souris,
 // ou le doigt sur téléphone.
 // Les têtes viennent de Nano Banana 3, à partir de la photo d’origine. Entre deux têtes voisines, le trajet de
-// chaque point du visage est connu (trajets.webp) : la carte graphique déforme les images le long de ce trajet.
+// chaque point du visage est connu (trajets-a et trajets-b) : la carte graphique déforme les images le long de ce trajet.
 // Les verres sont une couche à part, déplacée d’un bloc : une seule monture, toujours nette, par-dessus le visage.
 (() => {
   'use strict';
@@ -10,14 +10,15 @@
   const saving = navigator.connection && navigator.connection.saveData;
   if (!portrait || calm || saving || !window.createImageBitmap) return;
 
-  const VERSION = 31;
+  const VERSION = 32;
   const DIR = 'assets/regard/';
   // ZONE : partie redessinée, en pixels de portrait.webp (1200 × 1600).
   const SIZE = { w: 1200, h: 1600 };
   const ZONE = { x: 327, y: 112, w: 480, h: 664 };
   // HEADS : [nom, yaw, pitch, verre gauche, verre droit] ; yaw > 0 vers la droite de l’écran, pitch > 0 vers le haut
   // (degrés). Un verre = la matrice 2 × 3 (par colonnes) qui place la forme RIMS dans l’image, en pixels de ZONE.
-  // TRIS : triangles de trois têtes voisines. PAIRS : la paire k occupe les cases 2k (a→b) et 2k+1 (b→a) de trajets.webp.
+  // TRIS : triangles de trois têtes voisines. PAIRS : la paire k occupe les cases 2k (a→b) et 2k+1 (b→a) d’une grille
+  // de GRID.cols colonnes : première ligne (rangée du milieu) dans trajets-a.webp, le reste dans trajets-b.webp.
   // RIMS : rayon du contour de chaque verre, tous les 3,75°.
   const HEADS = [
     ["a1",-30.6,17.3,[46.52,-3.87,-4.4,45.68,98.5,211.5],[51.35,-0.64,-0.89,45.17,233.06,208.76]],
@@ -37,12 +38,12 @@
     ["m1",-12.5,18.2,[50.69,-2.29,-2.85,45.49,137.89,203.96],[52.11,0.72,0.03,44.87,279.6,206.64]]
   ];
   const TRIS = [[10,5,4],[3,2,9],[2,8,9],[11,5,10],[5,11,6],[14,5,6],[11,7,6],[13,11,12],[8,13,9],[7,13,8],[13,7,11],[1,14,6],[7,1,6],[1,2,3],[1,8,2],[1,7,8],[5,0,4],[14,0,5]];
-  const PAIRS = [[0,4],[0,5],[0,14],[1,2],[1,3],[1,6],[1,7],[1,8],[1,14],[2,3],[2,8],[2,9],[3,9],[4,5],[4,10],[5,6],[5,10],[5,11],[5,14],[6,7],[6,11],[6,14],[7,8],[7,11],[7,13],[8,9],[8,13],[9,13],[10,11],[11,12],[11,13],[12,13]];
+  const PAIRS = [[4,5],[5,6],[6,7],[7,8],[8,9],[0,4],[0,5],[0,14],[1,2],[1,3],[1,6],[1,7],[1,8],[1,14],[2,3],[2,8],[2,9],[3,9],[4,10],[5,10],[5,11],[5,14],[6,11],[6,14],[7,11],[7,13],[8,13],[9,13],[10,11],[11,12],[11,13],[12,13]];
   const RIMS = [
     [0.961,0.957,0.954,0.952,0.951,0.95,0.95,0.95,0.95,0.951,0.953,0.958,0.966,0.976,0.984,0.988,0.99,0.99,0.99,0.99,0.99,0.988,0.987,0.985,0.985,0.985,0.985,0.985,0.986,0.989,0.993,0.997,0.999,1.0,1.0,1.0,1.0,1.0,0.998,0.997,0.995,0.995,0.995,0.995,0.995,0.995,0.995,0.995,0.995,0.996,0.999,1.006,1.015,1.024,1.031,1.034,1.035,1.035,1.035,1.034,1.031,1.021,1.005,0.991,0.983,0.979,0.977,0.976,0.976,0.977,0.978,0.98,0.982,0.984,0.987,0.99,0.994,1.0,1.007,1.012,1.014,1.015,1.015,1.015,1.015,1.014,1.013,1.009,1.005,1.002,0.998,0.994,0.988,0.98,0.972,0.966],
     [0.999,0.996,0.995,0.995,0.995,0.995,0.995,0.996,0.997,1.001,1.005,1.01,1.016,1.021,1.024,1.025,1.025,1.025,1.025,1.027,1.028,1.03,1.03,1.03,1.03,1.03,1.03,1.028,1.027,1.025,1.025,1.025,1.025,1.023,1.019,1.011,1.002,0.995,0.989,0.986,0.985,0.985,0.985,0.985,0.985,0.986,0.987,0.991,0.996,1.002,1.01,1.018,1.026,1.033,1.039,1.043,1.046,1.048,1.049,1.05,1.05,1.05,1.05,1.049,1.045,1.038,1.028,1.018,1.01,1.006,1.005,1.005,1.005,1.005,1.006,1.008,1.013,1.022,1.032,1.04,1.044,1.045,1.045,1.046,1.047,1.05,1.052,1.052,1.049,1.045,1.042,1.04,1.038,1.032,1.021,1.008]
   ];
-  const GRID = { cols: 10, w: 60, h: 83 };
+  const GRID = { cols: 10, w: 60, h: 83, rows: 7 };
   // visages.webp : chaque tête sans ses verres (floue à cet endroit), en vignettes ; sert sous la monture.
   const BARE = { cols: 8, rows: 2 };
   // Centre du visage (entre les verres), en fraction du portrait.
@@ -435,11 +436,11 @@
 
   const start = async () => {
     try {
-      const images = Promise.all([PHOTO, `${DIR}trajets.webp?v=${VERSION}`, `${DIR}visages.webp?v=${VERSION}`].map(url => fetchBitmap(url)));
+      const images = Promise.all([PHOTO, `${DIR}trajets-a.webp?v=${VERSION}`, `${DIR}visages.webp?v=${VERSION}`].map(url => fetchBitmap(url)));
       await loadGroup('A');
       const [body, moves, faces] = await images;
       photo = await upload(body);
-      paths = await upload(moves);
+      paths = await upload(moves, texture(GRID.cols * GRID.w, GRID.rows * GRID.h));
       bare = await upload(faces);
       // On attend la fin de l’entrée animée du portrait avant de le remplacer.
       if (portrait.getAnimations) await Promise.all(portrait.getAnimations().map(a => a.finished.catch(() => {})));
@@ -459,7 +460,9 @@
       await new Promise(resolve => setTimeout(resolve, OPENING_END));
     }
     try {
+      const moves = fetchBitmap(`${DIR}trajets-b.webp?v=${VERSION}`);
       await loadGroup('B');
+      await upload(await moves, paths, GRID.h);
     } catch {
       return; // la tête continue de tourner de gauche à droite
     }
