@@ -94,5 +94,6 @@
 .at .at-return[hidden]{display:none}
 .at .at-board{min-height:52px;margin-top:16px;padding:12px 20px;border-radius:26px;background:var(--accent);color:#120a05;font-size:17px;font-weight:680;text-align:left;transition:background .2s}
 .at .at-board:hover{background:var(--ink)}
-.at-controls .at-play.is-open{min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:#0c0c0e;font-weight:680}
+.at-controls .at-play.is-open{position:relative;min-height:30px;height:30px;padding:0 12px;border-radius:15px;background:var(--ink);color:#0c0c0e;font-size:14px;font-weight:640}
+.at-controls .at-play.is-open::after{content:"";position:absolute;inset:-7px 0}
 .at-controls .at-play.is-open:hover{background:var(--accent);color:#0c0c0e}
