@@ -807,3 +807,35 @@ select{
 @keyframes lg-defile{to{transform:translate(56px,56px)}}
 @keyframes lg-chapeau{0%{opacity:0;transform:translate(-12%,-120%) rotate(-30deg)}40%{opacity:1;transform:translateY(4%) rotate(7deg)}58%{transform:translateY(-10%) rotate(-5deg)}76%{transform:translateY(1%) rotate(2deg)}}
 @keyframes lg-tourne{from{opacity:0;transform:rotate(-120deg)}}
+
+/* Logo de l’en-tête : le long O s’étire et pousse « MP. », puis le point rebondit. */
+.logo-vif{display:block;height:auto;fill:#fff;stroke:none;overflow:visible}
+.lv-trait{transform-origin:325px 0}
+.lv-point{transform-origin:1215px 293px}
+@media(prefers-reduced-motion:no-preference){
+  .lv-mot>*,.lv-c{animation:lv-monte .6s cubic-bezier(.22,1,.36,1) backwards}
+  .lv-mot>:nth-child(1){animation-delay:.2s}.lv-mot>:nth-child(2){animation-delay:.26s}
+  .lv-mot>:nth-child(3){animation-delay:.32s}.lv-mot>:nth-child(4){animation-delay:.38s}
+  .lv-mot>:nth-child(5){animation-delay:.44s}.lv-mot>:nth-child(6){animation-delay:.5s}
+  .lv-pousse{animation:lv-pousse 10s .8s infinite backwards}
+  .lv-trait{animation:lv-trait 10s .8s infinite backwards}
+  .lv-point{animation:lv-point 10s .8s infinite backwards}
+}
+@keyframes lv-monte{from{transform:translateY(70px);opacity:0}}
+@keyframes lv-pousse{
+  0%{transform:translateX(-300px);animation-timing-function:cubic-bezier(.5,0,.12,1)}
+  9%,94%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}
+  100%{transform:translateX(-300px)}
+}
+@keyframes lv-trait{
+  0%{transform:scaleX(.0712);animation-timing-function:cubic-bezier(.5,0,.12,1)}
+  9%,94%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}
+  100%{transform:scaleX(.0712)}
+}
+@keyframes lv-point{
+  0%,6.5%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  9%{transform:translateY(-92px);animation-timing-function:cubic-bezier(.6,0,.8,.3)}
+  11.5%{transform:scale(1.15,.7);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  13%{transform:translateY(-28px);animation-timing-function:cubic-bezier(.6,0,.8,.3)}
+  14.5%,100%{transform:none}
+}
