@@ -755,3 +755,53 @@ select{
 }
 /* Sur téléphone, le grain se pose sans mélange : le défilement reste fluide. */
 @media(max-width:700px){.hero:after{mix-blend-mode:normal;opacity:.05}}
+
+/* Logos des projets : chacun se dessine à sa façon, l’un après l’autre. */
+.project-row{grid-template-columns:96px minmax(0,1.4fr) minmax(0,200px) 110px}
+.proj-logo{position:relative;display:block;width:88px;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#fff}
+.proj-logo img{position:absolute;max-width:none;object-fit:fill}
+.proj-logo svg{display:block;stroke:none;fill:none;width:100%;height:100%;overflow:visible}
+.lg-control-app{background:#000}
+.lg-setane-app{background:none}
+.lg-zen-app{background:#18181c}
+.lg-art{position:absolute;left:50%;top:50%;translate:-50% -50%}
+.lg-drc-app .lg-art{width:90%;aspect-ratio:446/246}
+.lg-kya-app .lg-art{width:78%;aspect-ratio:539/540}
+@media(max-width:1080px){.project-row{grid-template-columns:88px minmax(0,1fr) auto}}
+@media(max-width:700px){
+  .project-row{grid-template-columns:68px minmax(0,1fr) auto;gap:8px 16px}
+  .proj-logo{width:68px;border-radius:16px;grid-row:1/3;align-self:start}
+  .project-row .proj-tag{grid-column:2}
+  .proj-link{grid-column:3}
+}
+@media(prefers-reduced-motion:no-preference){
+  .proj-logo.play *{animation-duration:.8s;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:backwards}
+  .play .lg-mot{animation-name:lg-ecrit}
+  .play .lg-point{animation-name:lg-point;animation-delay:.55s;animation-duration:1.1s}
+  .play .lg-haut{animation-name:lg-haut}.play .lg-bas{animation-name:lg-bas}
+  .lg-z,.lg-point,.lg-goutte-1,.lg-goutte-2{transform-box:fill-box;transform-origin:center}
+  .play .lg-lire{animation-name:lg-surgit;animation-delay:.45s}
+  .lg-lire{transform-origin:49% 41%}.play .lg-lire~.lg-mot{animation-delay:.7s}
+  .play .lg-trait{animation-name:lg-recule;animation-delay:calc(.25s + var(--n)*.12s)}
+  .play .lg-z{animation-name:lg-surgit}
+  .proj-logo.play .lg-points{animation:lg-defile 2.4s linear}
+  .lg-drc-app .lg-crete{transform-origin:27% 24%}.lg-drc-app .lg-arc{transform-origin:75% 58%}
+  .play .lg-crete{animation-name:lg-chapeau;animation-delay:.5s;animation-duration:.95s}
+  .play .lg-arc{animation-name:lg-tourne;animation-delay:.6s;animation-duration:1.2s}
+  .lg-kya-app .lg-toque{transform-origin:62% 100%}
+  .lg-kya-app.play .lg-trait{animation-name:lg-ecrit;animation-delay:0s}
+  .play .lg-kya{animation-name:lg-ecrit;animation-delay:.14s}
+  .play .lg-madd{animation-name:lg-ecrit;animation-delay:.44s}
+  .play .lg-toque{animation-name:lg-chapeau;animation-delay:.55s;animation-duration:.95s}
+  .play .lg-goutte-1{animation-name:lg-surgit;animation-delay:.9s}
+  .play .lg-goutte-2{animation-name:lg-surgit;animation-delay:1s}
+}
+@keyframes lg-ecrit{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -4% -10% 0)}}
+@keyframes lg-point{0%{opacity:0;transform:translate(-160%,-260%)}35%{opacity:1;transform:none}55%{transform:translateY(-55%)}72%{transform:none}84%{transform:translateY(-14%)}}
+@keyframes lg-haut{from{opacity:0;transform:translateX(35%)}}
+@keyframes lg-bas{from{opacity:0;transform:translateX(-35%)}}
+@keyframes lg-surgit{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.12)}}
+@keyframes lg-recule{from{opacity:0;transform:translate(44px,-44px)}}
+@keyframes lg-defile{to{transform:translate(56px,56px)}}
+@keyframes lg-chapeau{0%{opacity:0;transform:translate(-12%,-120%) rotate(-30deg)}40%{opacity:1;transform:translateY(4%) rotate(7deg)}58%{transform:translateY(-10%) rotate(-5deg)}76%{transform:translateY(1%) rotate(2deg)}}
+@keyframes lg-tourne{from{opacity:0;transform:rotate(-120deg)}}

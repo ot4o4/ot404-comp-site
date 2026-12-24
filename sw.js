@@ -1,6 +1,6 @@
-const version = 'ot404-v34';
+const version = 'ot404-v35';
 const files = [
-  './','./404.html','./styles.css?v=30','./script.js?v=30','./favicon.svg?v=25',
+  './','./404.html','./styles.css?v=35','./script.js?v=35','./favicon.svg?v=25',
   './manifest.webmanifest?v=25','./assets/atelier/atelier.css?v=34',
   './assets/atelier/explorer.js?v=34','./assets/atelier/pieces.js?v=34',
   './assets/logo-ot404comp.png','./assets/fonts/ot404-trap.woff2','./assets/fonts/dm-sans-latin.woff2',

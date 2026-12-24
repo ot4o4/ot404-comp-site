@@ -377,3 +377,33 @@ if (quickChat && 'IntersectionObserver' in window) {
   });
   document.querySelectorAll('.cover, #explorer, #devis, #contact, footer').forEach(zone => watch.observe(zone));
 }
+
+// Les logos des projets s’animent l’un après l’autre tant qu’ils sont à l’écran, et au survol.
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const logos = [...document.querySelectorAll('.proj-logo')];
+  const seen = new Set();
+  let last = -1;
+  let timer = 0;
+  const play = logo => {
+    logo.classList.remove('play');
+    void logo.offsetWidth;
+    logo.classList.add('play');
+  };
+  const next = () => {
+    if (!seen.size) return void (timer = 0);
+    do last = (last + 1) % logos.length; while (!seen.has(logos[last]));
+    if (!document.hidden) play(logos[last]);
+    timer = setTimeout(next, 2600);
+  };
+  const watch = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) seen.add(target);
+      else seen.delete(target);
+    }
+    if (seen.size && !timer) timer = setTimeout(next, 500);
+  }, { threshold: 0.8 });
+  for (const logo of logos) {
+    watch.observe(logo);
+    logo.closest('.project-row').addEventListener('pointerenter', event => event.pointerType === 'mouse' && play(logo));
+  }
+}
