@@ -59,7 +59,7 @@
 .at-tag.is-left{margin-left:-26px;translate:-100% 0;text-align:right}
 .at-tag.is-left::before{left:auto;right:-26px;transform-origin:right;transform:rotate(47deg)}
 .at-tag::before{content:"";position:absolute;left:-26px;top:38px;width:32px;height:1px;background:var(--accent);transform-origin:left;transform:rotate(-47deg)}
-.at-status{position:absolute;left:6%;bottom:112px;max-width:44ch;font-size:15px;color:var(--muted);pointer-events:none}
+.at-status{position:absolute;left:6%;bottom:150px;max-width:44ch;font-size:15px;color:var(--muted);pointer-events:none}
 @media(max-height:820px) and (min-width:901px){
   .at-list button{min-height:29px;font-size:16.5px}
   .at-panel h3{font-size:32px}.at-panel h4{margin-top:12px}.at-panel .at-def{margin-top:9px;font-size:16px}.at-panel p,.at-panel li{font-size:14.5px}.at-moves{margin-top:10px}
