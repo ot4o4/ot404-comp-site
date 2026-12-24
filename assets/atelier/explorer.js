@@ -85,13 +85,13 @@ async function show(next,intro) {
   if (mine !== busy) return
   try { if (!await stage.load(key,reduced ? 1 : 0)) return } catch { fail(); return }
   // L’ordre des fiches et celui du modèle diffèrent : on passe par l’identifiant.
-  room(); stage.reset(); host.classList.add('is-live'); status.hidden = true
+  room(); stage.reset(); host.classList.add('is-live'); root.classList.remove('is-loading'); status.hidden = true
   if (reduced) open(1); else { target = 1; play.textContent = 'Remonter'; timer = setTimeout(() => open(1,3600),intro ? 1500 : 900) }
 }
-function fail() { stage = undefined; host.classList.remove('is-live'); root.classList.add('is-flat'); status.hidden = false; status.textContent = 'Votre navigateur n’affiche pas la 3D. Choisissez une pièce dans la liste.' }
+function fail() { stage = undefined; host.classList.remove('is-live'); root.classList.remove('is-loading'); root.classList.add('is-flat'); status.hidden = false; status.textContent = 'Votre navigateur n’affiche pas la 3D. Choisissez une pièce dans la liste.' }
 function start() {
   return loading ||= (async () => {
-    status.hidden = false
+    status.hidden = false; root.classList.add('is-loading')
     try {
       const {createStage} = await import('./js/stage.js?v=30')
       const photo = new Image(); photo.src = 'assets/portrait.webp'
@@ -118,7 +118,7 @@ host.addEventListener('keydown',e => { const t = {ArrowLeft:-.35,ArrowRight:.35}
 wide.addEventListener('change',room); addEventListener('resize',room)
 
 texts()
-new IntersectionObserver((entries,o) => { if (entries.some(e => e.isIntersecting)) { o.disconnect(); start() } },{rootMargin:'60% 0px'}).observe(root)
+new IntersectionObserver((entries,o) => { if (entries.some(e => e.isIntersecting)) { o.disconnect(); start() } },{rootMargin:'110% 0px'}).observe(root)
 new IntersectionObserver(entries => stage?.show(entries.at(-1).isIntersecting)).observe(host)
 document.addEventListener('visibilitychange',() => stage?.show(!document.hidden && host.getBoundingClientRect().bottom > 0))
 export const explorer = {show,select,start,get stage() { return stage }}

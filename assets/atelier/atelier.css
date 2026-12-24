@@ -6,8 +6,9 @@
 .at-stage:active{cursor:grabbing}
 .at-stage canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .5s var(--ease-out)}
 .at-stage.is-live canvas{opacity:1}
-.at-still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12% 32% 9% 2%;opacity:0;pointer-events:none;transition:opacity .4s}
-.is-flat .at-still{opacity:1}
+.at-still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:210px 36% 110px 6%;opacity:0;pointer-events:none;transition:opacity .4s}
+.is-flat .at-still,.is-loading .at-still{opacity:1}
+.is-loading .at-name{opacity:0}
 .is-flat .at-controls,.is-flat .at-name{visibility:hidden}
 .at-name{position:absolute;z-index:-2;top:232px;left:6%;width:72%;font:700 clamp(64px,11.4vw,210px)/.86 var(--font-display);letter-spacing:-.045em;color:#1d1a1b;text-wrap:balance;pointer-events:none;transition:opacity .6s var(--ease-out)}
 .is-focus .at-name{opacity:0}
