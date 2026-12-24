@@ -1,8 +1,8 @@
-const version = 'ot404-v45';
+const version = 'ot404-v46';
 const files = [
   './','./404.html','./styles.css?v=40','./script.js?v=35','./favicon.svg?v=25',
-  './manifest.webmanifest?v=25','./assets/atelier/atelier.css?v=45',
-  './assets/atelier/explorer.js?v=45','./assets/atelier/pieces.js?v=45',
+  './manifest.webmanifest?v=25','./assets/atelier/atelier.css?v=46',
+  './assets/atelier/explorer.js?v=46','./assets/atelier/pieces.js?v=46',
   './assets/logo-ot404comp.png','./assets/fonts/ot404-trap.woff2','./assets/fonts/dm-sans-latin.woff2',
   './assets/apple-touch-icon.png?v=25','./assets/portrait.webp?v=25','./assets/circuit-board-ot404.webp',
   './assets/technicien-ot404.jpg','./assets/poster-microsoudure.webp'
