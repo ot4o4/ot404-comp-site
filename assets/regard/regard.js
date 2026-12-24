@@ -1,8 +1,8 @@
 // Le portrait de l’accueil se tourne vers le visiteur à l’ouverture de la page, puis suit la souris,
 // ou le doigt sur téléphone.
 // Les têtes viennent de Nano Banana 3, à partir de la photo d’origine. Entre deux têtes voisines, le trajet de
-// chaque point du visage est connu (flux-a et flux-b) : la carte graphique déforme les images le long de ce trajet,
-// et le visage tourne donc de façon continue, sans passer d’une image fixe à l’autre.
+// chaque point du visage est connu (trajets.webp) : la carte graphique déforme les images le long de ce trajet.
+// Les verres sont une couche à part, déplacée d’un bloc : une seule monture, toujours nette, par-dessus le visage.
 (() => {
   'use strict';
   const portrait = document.querySelector('.hero .portrait');
@@ -10,71 +10,56 @@
   const saving = navigator.connection && navigator.connection.saveData;
   if (!portrait || calm || saving || !window.createImageBitmap) return;
 
-  const VERSION = 28;
+  const VERSION = 31;
   const DIR = 'assets/regard/';
   // ZONE : partie redessinée, en pixels de portrait.webp (1200 × 1600).
   const SIZE = { w: 1200, h: 1600 };
   const ZONE = { x: 327, y: 112, w: 480, h: 664 };
-  // POSES : [nom, yaw, pitch, groupe] ; yaw > 0 vers la droite de l’écran, pitch > 0 vers le haut (degrés).
-  // Groupe A : rangée du milieu, chargée d’abord (sert à l’ouverture) ; B : le reste, chargé après l’ouverture.
-  // TRIS : triangles de trois poses voisines. PAIRS : [pose a, pose b, amplitude a→b, amplitude b→a] ; la paire k
-  // occupe les cases 2k (a→b) et 2k+1 (b→a) d’une grille de GRID.cols colonnes : ses GRID.first premières lignes
-  // (rangée du milieu) sont dans flux-a.webp, les suivantes dans flux-b.webp.
-  const POSES = [
-    ["e2", 32.5, 0.6, "A"],
-    ["a2", -31.3, 1.3, "A"],
-    ["d2", 27.2, 0.7, "A"],
-    ["d2-e2-1", 29.9, 0.5, "A"],
-    ["a2-b2-1", -24.4, 0.8, "A"],
-    ["b2", -17.8, 0.4, "A"],
-    ["b2-c2-1", -12.0, 0.3, "A"],
-    ["b2-c2-2", -6.4, 0.1, "A"],
-    ["b2-c2-3", -0.9, 0.0, "A"],
-    ["c2", 5.0, -0.0, "A"],
-    ["x2-d2-1", 18.1, 0.1, "A"],
-    ["c2-x2-1", 6.9, -0.0, "A"],
-    ["x2", 8.8, -0.1, "A"],
-    ["e1", 30.1, 25.2, "B"],
-    ["d1", 26.5, 21.1, "B"],
-    ["c1", 5.8, 19.2, "B"],
-    ["e1-e2-1", 31.1, 13.3, "B"],
-    ["a1", -30.6, 17.3, "B"],
-    ["d1-d2-1", 26.8, 10.6, "B"],
-    ["c1-c2-1", 5.4, 9.5, "B"],
-    ["c1-d1-2-x2-1", 12.0, 9.7, "B"],
-    ["a1-c1-3-b2-1", -15.0, 9.1, "B"],
-    ["a1-a2-1", -30.9, 9.2, "B"],
-    ["c2-c3-1", 5.4, -7.4, "B"],
-    ["x2-c3-d3-2-1", 13.5, -9.1, "B"],
-    ["d2-d3-1", 26.3, -9.5, "B"],
-    ["e3", 28.2, -15.2, "B"],
-    ["c3", 5.5, -14.7, "B"],
-    ["b2-a3-1", -20.2, -12.8, "B"],
-    ["c3-d3-1", 11.8, -16.6, "B"],
-    ["a3-c3-3", -1.4, -17.4, "B"],
-    ["c3-d3-2", 18.0, -18.4, "B"],
-    ["a3-c3-2", -8.3, -20.2, "B"],
-    ["d3", 25.0, -20.2, "B"],
-    ["a3-c3-1", -15.4, -23.1, "B"],
-    ["a3", -22.4, -25.6, "B"],
-    ["c1-d1-4", 22.1, 20.2, "B"],
-    ["c1-d1-3", 18.4, 19.8, "B"],
-    ["c1-d1-2", 15.1, 19.6, "B"],
-    ["c1-d1-1", 10.4, 19.5, "B"],
-    ["a1-c1-5", -0.9, 18.8, "B"],
-    ["a1-c1-4", -6.7, 18.5, "B"],
-    ["a1-c1-3", -12.5, 18.2, "B"],
-    ["a1-c1-2", -18.3, 17.9, "B"],
-    ["a1-c1-1", -24.1, 17.5, "B"]
+  // HEADS : [nom, yaw, pitch, verre gauche, verre droit] ; yaw > 0 vers la droite de l’écran, pitch > 0 vers le haut
+  // (degrés). Un verre = la matrice 2 × 3 (par colonnes) qui place la forme RIMS dans l’image, en pixels de ZONE.
+  // TRIS : triangles de trois têtes voisines. PAIRS : la paire k occupe les cases 2k (a→b) et 2k+1 (b→a) de trajets.webp.
+  // RIMS : rayon du contour de chaque verre, tous les 3,75°.
+  const HEADS = [
+    ["a1",-30.6,17.3,[46.52,-3.87,-4.4,45.68,98.5,211.5],[51.35,-0.64,-0.89,45.17,233.06,208.76]],
+    ["c1",5.8,19.2,[54.86,-0.71,-1.31,45.29,177.28,196.43],[52.88,2.09,0.95,44.58,326.13,204.51]],
+    ["d1",26.5,21.1,[54.33,3.61,-0.5,43.9,233.16,186.76],[46.83,5.92,3.03,42.61,373.03,205.3]],
+    ["e1",30.1,25.2,[52.2,3.17,0.83,40.52,239.78,175.11],[43.85,7.38,3.89,38.72,373.44,192.73]],
+    ["a2",-31.3,1.3,[48.13,0.52,-1.7,47.36,88.16,261.72],[52.83,0.7,-0.7,43.96,226.43,257.05]],
+    ["b2",-17.8,0.4,[51.42,-4.54,2.37,47.87,119.26,264.35],[54.43,0.24,-0.67,43.53,264.98,260.63]],
+    ["c2",5.0,-0.0,[56.01,-2.85,0.85,46.18,173.53,260.18],[54.18,0.36,0.48,45.73,325.42,264.47]],
+    ["x2",8.8,-0.1,[55.9,-1.56,0.8,46.79,184.46,259.41],[53.0,0.4,0.43,44.65,334.03,265.45]],
+    ["d2",27.2,0.7,[55.0,1.02,-1.99,46.74,238.71,259.07],[47.05,1.33,-0.11,44.03,378.97,267.23]],
+    ["e2",32.5,0.6,[53.71,2.19,-3.06,47.04,256.0,258.91],[46.43,0.35,0.9,44.08,393.16,267.04]],
+    ["a3",-22.4,-25.6,[56.14,2.17,1.87,42.84,101.39,345.01],[55.21,-0.59,1.58,40.1,252.37,343.13]],
+    ["c3",5.5,-14.7,[55.42,-1.18,0.97,45.84,178.03,309.75],[53.54,-1.69,0.61,42.79,328.64,310.89]],
+    ["d3",25.0,-20.2,[55.29,-1.9,-1.77,43.39,231.65,332.98],[49.46,-2.67,-3.11,41.69,375.26,331.98]],
+    ["e3",28.2,-15.2,[54.92,-0.19,-2.84,44.61,241.14,317.63],[49.23,-2.62,-2.44,42.01,383.69,318.04]],
+    ["m1",-12.5,18.2,[50.69,-2.29,-2.85,45.49,137.89,203.96],[52.11,0.72,0.03,44.87,279.6,206.64]]
   ];
-  const TRIS = [[21,43,22],[21,19,41],[39,19,20],[22,44,17],[43,44,22],[42,21,41],[21,42,43],[19,40,41],[34,28,35],[25,26,0],[12,10,20],[10,2,20],[2,10,25],[3,25,0],[3,2,25],[2,18,20],[18,37,20],[3,18,2],[16,18,0],[18,3,0],[5,6,21],[6,5,28],[7,19,21],[6,7,21],[19,7,8],[7,23,8],[23,7,30],[30,7,28],[7,6,28],[38,39,20],[37,38,20],[38,37,13],[14,16,13],[15,19,39],[15,40,19],[23,9,8],[9,19,8],[19,9,20],[23,24,12],[24,10,12],[10,24,25],[24,26,25],[32,30,28],[34,32,28],[4,5,21],[4,22,1],[4,21,22],[28,4,1],[5,4,28],[14,36,16],[36,18,16],[18,36,37],[37,36,13],[36,14,13],[11,23,12],[11,9,23],[11,12,20],[9,11,20],[26,31,33],[24,31,26],[32,31,30],[27,23,30],[27,24,23],[29,31,24],[27,29,24],[31,29,30],[29,27,30]];
-  const PAIRS = [[0,3,48.0,48.0],[1,4,48.0,48.0],[2,3,48.0,48.0],[2,10,48.0,48.0],[4,5,48.0,48.0],[5,6,48.0,48.0],[6,7,48.0,48.0],[7,8,48.0,48.0],[8,9,48.0,48.0],[9,11,48.0,48.0],[10,12,48.0,48.0],[11,12,48.0,48.0],[0,16,61.0,63.0],[0,18,48.0,48.0],[0,25,48.0,48.0],[0,26,62.0,62.0],[1,22,48.0,48.0],[1,28,51.0,48.0],[2,18,48.0,48.0],[2,20,49.0,52.0],[2,25,48.0,48.0],[3,18,48.0,48.0],[3,25,48.0,48.0],[4,21,48.0,48.0],[4,22,48.0,48.0],[4,28,48.0,48.0],[5,21,48.0,48.0],[5,28,48.0,48.0],[6,21,48.0,48.0],[6,28,48.0,48.0],[7,19,48.0,48.0],[7,21,48.0,48.0],[7,23,48.0,48.0],[7,28,48.0,48.0],[7,30,61.0,61.0],[8,19,48.0,48.0],[8,23,48.0,48.0],[9,19,48.0,48.0],[9,20,48.0,48.0],[9,23,48.0,48.0],[10,20,48.0,48.0],[10,24,48.0,48.0],[10,25,48.0,48.0],[11,20,48.0,48.0],[11,23,48.0,48.0],[12,20,48.0,48.0],[12,23,48.0,48.0],[12,24,48.0,48.0],[13,14,48.0,48.0],[13,16,55.0,56.0],[13,36,48.0,48.0],[13,37,48.0,48.0],[13,38,49.0,50.0],[14,16,48.0,48.0],[14,36,48.0,48.0],[15,19,48.0,48.0],[15,39,48.0,48.0],[15,40,48.0,48.0],[16,18,48.0,48.0],[16,36,48.0,48.0],[17,22,48.0,48.0],[17,44,48.0,48.0],[18,20,48.0,48.0],[18,36,48.0,48.0],[18,37,48.0,48.0],[19,20,48.0,48.0],[19,21,58.0,58.0],[19,39,48.0,48.0],[19,40,48.0,48.0],[19,41,48.0,48.0],[20,37,48.0,48.0],[20,38,48.0,48.0],[20,39,48.0,48.0],[21,22,48.0,48.0],[21,41,48.0,48.0],[21,42,48.0,48.0],[21,43,48.0,48.0],[22,43,48.0,48.0],[22,44,48.0,48.0],[23,24,48.0,48.0],[23,27,48.0,48.0],[23,30,48.0,48.0],[24,25,48.0,48.0],[24,26,48.0,48.0],[24,27,48.0,48.0],[24,29,48.0,48.0],[24,31,48.0,48.0],[25,26,48.0,48.0],[26,31,48.0,48.0],[26,33,48.0,48.0],[27,29,48.0,48.0],[27,30,48.0,48.0],[28,30,56.0,59.0],[28,32,48.0,48.0],[28,34,48.0,48.0],[28,35,48.0,48.0],[29,30,48.0,48.0],[29,31,48.0,48.0],[30,31,54.0,56.0],[30,32,48.0,48.0],[31,32,74.0,75.0],[31,33,48.0,48.0],[32,34,48.0,48.0],[34,35,48.0,48.0],[36,37,48.0,48.0],[37,38,48.0,48.0],[38,39,48.0,48.0],[40,41,48.0,48.0],[41,42,48.0,48.0],[42,43,48.0,48.0],[43,44,48.0,48.0]];
-  const GRID = { cols: 16, w: 48, h: 66, rows: 14, first: 2 };
+  const TRIS = [[10,5,4],[3,2,9],[2,8,9],[11,5,10],[5,11,6],[14,5,6],[11,7,6],[13,11,12],[8,13,9],[7,13,8],[13,7,11],[1,14,6],[7,1,6],[1,2,3],[1,8,2],[1,7,8],[5,0,4],[14,0,5]];
+  const PAIRS = [[0,4],[0,5],[0,14],[1,2],[1,3],[1,6],[1,7],[1,8],[1,14],[2,3],[2,8],[2,9],[3,9],[4,5],[4,10],[5,6],[5,10],[5,11],[5,14],[6,7],[6,11],[6,14],[7,8],[7,11],[7,13],[8,9],[8,13],[9,13],[10,11],[11,12],[11,13],[12,13]];
+  const RIMS = [
+    [0.961,0.957,0.954,0.952,0.951,0.95,0.95,0.95,0.95,0.951,0.953,0.958,0.966,0.976,0.984,0.988,0.99,0.99,0.99,0.99,0.99,0.988,0.987,0.985,0.985,0.985,0.985,0.985,0.986,0.989,0.993,0.997,0.999,1.0,1.0,1.0,1.0,1.0,0.998,0.997,0.995,0.995,0.995,0.995,0.995,0.995,0.995,0.995,0.995,0.996,0.999,1.006,1.015,1.024,1.031,1.034,1.035,1.035,1.035,1.034,1.031,1.021,1.005,0.991,0.983,0.979,0.977,0.976,0.976,0.977,0.978,0.98,0.982,0.984,0.987,0.99,0.994,1.0,1.007,1.012,1.014,1.015,1.015,1.015,1.015,1.014,1.013,1.009,1.005,1.002,0.998,0.994,0.988,0.98,0.972,0.966],
+    [0.999,0.996,0.995,0.995,0.995,0.995,0.995,0.996,0.997,1.001,1.005,1.01,1.016,1.021,1.024,1.025,1.025,1.025,1.025,1.027,1.028,1.03,1.03,1.03,1.03,1.03,1.03,1.028,1.027,1.025,1.025,1.025,1.025,1.023,1.019,1.011,1.002,0.995,0.989,0.986,0.985,0.985,0.985,0.985,0.985,0.986,0.987,0.991,0.996,1.002,1.01,1.018,1.026,1.033,1.039,1.043,1.046,1.048,1.049,1.05,1.05,1.05,1.05,1.049,1.045,1.038,1.028,1.018,1.01,1.006,1.005,1.005,1.005,1.005,1.006,1.008,1.013,1.022,1.032,1.04,1.044,1.045,1.045,1.046,1.047,1.05,1.052,1.052,1.049,1.045,1.042,1.04,1.038,1.032,1.021,1.008]
+  ];
+  const GRID = { cols: 10, w: 60, h: 83 };
+  // visages.webp : chaque tête sans ses verres (floue à cet endroit), en vignettes ; sert sous la monture.
+  const BARE = { cols: 8, rows: 2 };
   // Centre du visage (entre les verres), en fraction du portrait.
   const FACE = { x: 0.515, y: 0.242 };
   const small = matchMedia('(max-width: 700px)').matches;
 
-  const poses = POSES.map(([id, yaw, pitch, group]) => ({ id, yaw, pitch, group, tex: null }));
+  // Matrice 3 × 3 (par colonnes) d’un placement, et son inverse.
+  const full = ([a, b, c, d, x, y]) => [a, b, 0, c, d, 0, x, y, 1];
+  const inverse = ([a, b, c, d, x, y]) => {
+    const det = a * d - b * c;
+    return full([d / det, -b / det, -c / det, a / det, (c * y - d * x) / det, (b * x - a * y) / det]);
+  };
+  // Groupe A : rangée du milieu, chargée d’abord (sert à l’ouverture) ; B : le reste, chargé après l’ouverture.
+  const poses = HEADS.map(([id, yaw, pitch, ...lens], index) => ({
+    id, yaw, pitch, lens, index, group: Math.abs(pitch) < 3 ? 'A' : 'B', tex: null,
+    set: lens.flatMap(full), undo: lens.flatMap(inverse),
+  }));
   const REST = poses.find(pose => pose.id === 'd2');
   const row = poses.filter(pose => pose.group === 'A').sort((a, b) => a.yaw - b.yaw);
   const range = key => [Math.min(...poses.map(p => p[key])) - 4, Math.max(...poses.map(p => p[key])) + 4];
@@ -102,24 +87,77 @@
   const COPY = `#version 300 es
     precision highp float; in vec2 uv; out vec4 color; uniform sampler2D photo;
     void main() { color = texture(photo, uv); }`;
-  // Chaque image est lue à l’endroit d’où vient le point, d’après sa distance aux deux autres poses.
-  const WARP = `#version 300 es
-    precision highp float; in vec2 uv; out vec4 color;
-    uniform sampler2D head0, head1, head2, flux;
-    uniform vec3 w, mixing; uniform vec4 tile[6]; // tile : colonne, ligne, amplitude x, amplitude y
-    const vec2 CELL = vec2(${GRID.w}., ${GRID.h}.);
-    vec2 move(vec4 t) {
-      vec2 at = (t.xy + clamp(uv, .5 / CELL, 1. - .5 / CELL)) * CELL / vec2(textureSize(flux, 0));
-      return (texture(flux, at).rg * 255. - 128.) / 127. * t.zw;
+  // Chaque point de la grille cherche d’où il vient dans chacune des trois têtes (point fixe, 4 passages).
+  const MESH = `#version 300 es
+    precision highp float; precision highp int;
+    uniform highp sampler2D paths; uniform vec4 box; uniform vec3 w; uniform ivec2 tile[6];
+    out vec2 spot, from0, from1, from2;
+    const vec2 ZONE = vec2(${ZONE.w}., ${ZONE.h}.);
+    const ivec2 CELL = ivec2(${GRID.w}, ${GRID.h});
+    vec2 cell(ivec2 t, ivec2 at) {
+      ivec3 v = ivec3(texelFetch(paths, t * CELL + clamp(at, ivec2(0), CELL - 1), 0).rgb * 255. + .5);
+      return vec2(v.x * 16 + (v.z >> 4) - 2048, v.y * 16 + (v.z & 15) - 2048) / 16.;
+    }
+    vec2 move(ivec2 t, vec2 p) {
+      vec2 g = (p + .5) / ZONE * vec2(CELL) - .5, f = fract(g);
+      ivec2 i = ivec2(floor(g));
+      return mix(mix(cell(t, i), cell(t, i + ivec2(1, 0)), f.x),
+                 mix(cell(t, i + ivec2(0, 1)), cell(t, i + ivec2(1, 1)), f.x), f.y);
+    }
+    vec2 origin(vec2 x, float wa, ivec2 a, float wb, ivec2 b) {
+      vec2 p = x;
+      for (int n = 0; n < 4; n++) {
+        vec2 d = vec2(0.);
+        if (wa > 0.) d += wa * move(a, p);
+        if (wb > 0.) d += wb * move(b, p);
+        p = x - d;
+      }
+      return p;
     }
     void main() {
-      color = mixing.x * texture(head0, uv + w.y * move(tile[0]) + w.z * move(tile[1]))
-            + mixing.y * texture(head1, uv + w.x * move(tile[2]) + w.z * move(tile[3]))
-            + mixing.z * texture(head2, uv + w.x * move(tile[4]) + w.y * move(tile[5]));
+      vec2 uv = vec2(gl_VertexID >> 1, gl_InstanceID + (gl_VertexID & 1)) / vec2(CELL);
+      spot = uv * ZONE - .5;
+      from0 = origin(spot, w.y, tile[0], w.z, tile[1]);
+      from1 = origin(spot, w.x, tile[2], w.z, tile[3]);
+      from2 = origin(spot, w.x, tile[4], w.y, tile[5]);
+      vec2 p = box.xy + uv * box.zw;
+      gl_Position = vec4(p.x * 2. - 1., 1. - p.y * 2., 0., 1.);
     }`;
-  const program = fragment => {
+  const LAYERS = `#version 300 es
+    precision highp float; in vec2 spot, from0, from1, from2; out vec4 color;
+    uniform sampler2D head0, head1, head2, bare, rims;
+    uniform vec3 mixing, strip; uniform vec2 card[3];
+    uniform mat3 back[2], set[6], undo[6]; // écran → verre, verre → tête, tête → verre
+    const vec2 ZONE = vec2(${ZONE.w}., ${ZONE.h}.);
+    const vec2 CARDS = vec2(${BARE.cols}., ${BARE.rows}.);
+    // Distance au bord du verre, en rayons (négative à l’intérieur).
+    vec2 edge(vec2 q) { return textureLod(rims, q / 2.8 + .5, 0.).rg - .5; }
+    vec4 skin(sampler2D head, vec2 p, int i) {
+      vec2 at = (p + .5) / ZONE;
+      vec4 c = textureLod(head, at, 0.);
+      float d = min(edge((undo[i * 2] * vec3(p, 1.)).xy).r, edge((undo[i * 2 + 1] * vec3(p, 1.)).xy).g);
+      float hide = (1. - smoothstep(.095, .155, d)) * strip[i];
+      vec2 size = vec2(textureSize(bare, 0)) / CARDS;
+      return mix(c, textureLod(bare, (card[i] + clamp(at, .5 / size, 1. - .5 / size)) / CARDS, 0.), hide);
+    }
+    void main() {
+      color = vec4(0.);
+      if (mixing.x > 0.) color += mixing.x * skin(head0, from0, 0);
+      if (mixing.y > 0.) color += mixing.y * skin(head1, from1, 1);
+      if (mixing.z > 0.) color += mixing.z * skin(head2, from2, 2);
+      for (int k = 0; k < 2; k++) {
+        vec3 q = vec3((back[k] * vec3(spot, 1.)).xy, 1.);
+        vec2 d = edge(q.xy);
+        float on = 1. - smoothstep(.03, .08, k == 0 ? d.r : d.g);
+        if (on > 0.) color = mix(color,
+          mixing.x * textureLod(head0, ((set[k] * q).xy + .5) / ZONE, 0.) +
+          mixing.y * textureLod(head1, ((set[2 + k] * q).xy + .5) / ZONE, 0.) +
+          mixing.z * textureLod(head2, ((set[4 + k] * q).xy + .5) / ZONE, 0.), on);
+      }
+    }`;
+  const program = (vertex, fragment) => {
     const p = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]]) {
+    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
@@ -128,16 +166,17 @@
     gl.linkProgram(p);
     return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
   };
-  const copy = program(COPY);
-  const warp = program(WARP);
+  const copy = program(VERTEX, COPY);
+  const warp = program(MESH, LAYERS);
   if (!copy || !warp) return;
   const place = (p, name) => gl.getUniformLocation(p, name);
   gl.useProgram(copy);
   gl.uniform4f(place(copy, 'box'), 0, 0, 1, 1);
   gl.useProgram(warp);
   gl.uniform4f(place(warp, 'box'), ZONE.x / SIZE.w, ZONE.y / SIZE.h, ZONE.w / SIZE.w, ZONE.h / SIZE.h);
-  ['head0', 'head1', 'head2', 'flux'].forEach((name, unit) => gl.uniform1i(place(warp, name), unit));
-  const U = { w: place(warp, 'w'), mixing: place(warp, 'mixing'), tile: place(warp, 'tile') };
+  ['head0', 'head1', 'head2', 'paths', 'bare', 'rims'].forEach((name, unit) => gl.uniform1i(place(warp, name), unit));
+  const U = {};
+  for (const name of ['w', 'mixing', 'strip', 'tile', 'card', 'back', 'set', 'undo']) U[name] = place(warp, name);
 
   const texture = (width, height) => {
     const tex = gl.createTexture();
@@ -173,25 +212,47 @@
     pose.tex = await upload(bitmap);
   };
   const loadGroup = group => Promise.all(poses.filter(pose => pose.group === group).map(load));
-  let photo = null;
-  const flux = texture(GRID.cols * GRID.w, GRID.rows * GRID.h);
+  let photo = null, paths = null, bare = null;
+  // Forme des verres : distance au contour, calculée une fois (rouge = gauche, vert = droit).
+  const rims = texture(128, 128);
+  {
+    const field = new Uint8Array(128 * 128 * 4);
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+      const u = ((x + 0.5) / 128 - 0.5) * 2.8, v = ((y + 0.5) / 128 - 0.5) * 2.8;
+      const turnAt = ((Math.atan2(v, u) / (2 * Math.PI) + 1) % 1) * 96, i = Math.floor(turnAt);
+      RIMS.forEach((rim, k) => {
+        const r = rim[i % 96] + (rim[(i + 1) % 96] - rim[i % 96]) * (turnAt - i);
+        // La charnière, sur le côté extérieur, fait partie de la monture.
+        const hx = Math.abs(u * (k ? 1 : -1) - 1.1) - 0.1, hy = Math.abs(v + 0.21) - 0.06;
+        const hinge = Math.hypot(Math.max(hx, 0), Math.max(hy, 0)) + Math.min(Math.max(hx, hy), 0);
+        field[(y * 128 + x) * 4 + k] = Math.round(clamp(Math.min(Math.hypot(u, v) - r, hinge) + 0.5, [0, 1]) * 255);
+      });
+    }
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, 128, gl.RGBA, gl.UNSIGNED_BYTE, field);
+  }
 
   // ——— De la direction du regard aux trois poses à mélanger ———
   const STRETCH = 1.25; // un degré de pitch compte un peu plus qu’un degré de yaw
   const slots = new Map();
-  PAIRS.forEach(([a, b, ab, ba], k) => {
-    slots.set(a * 64 + b, [2 * k, ab]);
-    slots.set(b * 64 + a, [2 * k + 1, ba]);
+  PAIRS.forEach(([a, b], k) => {
+    slots.set(a * 64 + b, 2 * k);
+    slots.set(b * 64 + a, 2 * k + 1);
   });
   const tris = TRIS.map(ids => {
     const [a, b, c] = ids.map(i => poses[i]);
-    const tiles = new Float32Array(24);
+    const tiles = new Int32Array(12);
     [[0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]].forEach(([from, to], n) => {
-      const [slot, reach] = slots.get(ids[from] * 64 + ids[to]);
-      tiles.set([slot % GRID.cols, Math.floor(slot / GRID.cols), reach / ZONE.w, reach / ZONE.h], n * 4);
+      const slot = slots.get(ids[from] * 64 + ids[to]);
+      tiles.set([slot % GRID.cols, Math.floor(slot / GRID.cols)], n * 2);
     });
+    const p = [a, b, c];
     const det = (b.pitch - c.pitch) * (a.yaw - c.yaw) + (c.yaw - b.yaw) * (a.pitch - c.pitch);
-    return { p: [a, b, c], tiles, det };
+    return {
+      p, tiles, det,
+      set: new Float32Array(p.flatMap(pose => pose.set)),
+      undo: new Float32Array(p.flatMap(pose => pose.undo)),
+      card: new Float32Array(p.flatMap(pose => [pose.index % BARE.cols, Math.floor(pose.index / BARE.cols)])),
+    };
   });
   const weights = ({ p: [a, b, c], det }, x, y) => {
     const u = ((b.pitch - c.pitch) * (x - c.yaw) + (c.yaw - b.yaw) * (y - c.pitch)) / det;
@@ -254,18 +315,31 @@
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, pose.tex || REST.tex);
     });
-    gl.activeTexture(gl.TEXTURE3);
-    gl.bindTexture(gl.TEXTURE_2D, flux);
-    gl.uniform3f(U.w, w[0] / sum, w[1] / sum, w[2] / sum);
-    gl.uniform3f(U.mixing, m[0] / total, m[1] / total, m[2] / total);
-    gl.uniform4fv(U.tile, spot.tri.tiles);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    [paths, bare, rims].forEach((tex, n) => {
+      gl.activeTexture(gl.TEXTURE3 + n);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+    });
+    const share = w.map(v => v / sum);
+    gl.uniform3fv(U.w, share);
+    gl.uniform3fv(U.mixing, m.map(v => v / total));
+    // Une tête seule est montrée telle quelle : au repos, c’est exactement la photo.
+    gl.uniform3fv(U.strip, share.map(v => {
+      const t = clamp((1 - v) / 0.12, [0, 1]);
+      return t * t * (3 - 2 * t);
+    }));
+    gl.uniform2iv(U.tile, spot.tri.tiles);
+    gl.uniform2fv(U.card, spot.tri.card);
+    gl.uniformMatrix3fv(U.set, false, spot.tri.set);
+    gl.uniformMatrix3fv(U.undo, false, spot.tri.undo);
+    gl.uniformMatrix3fv(U.back, false, [0, 1].flatMap(k =>
+      inverse([0, 1, 2, 3, 4, 5].map(n => share.reduce((all, v, i) => all + v * spot.tri.p[i].lens[k][n], 0)))));
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (GRID.w + 1), GRID.h);
   };
 
   // ——— Mouvement ———
   // La direction affichée suit la direction visée avec un ressort amorti : départ et arrivée en douceur,
   // sans dépassement. La raideur est en rad/s : plus grand = plus vif.
-  const TRACK = 10;
+  const TRACK = 8;
   let omega = TRACK;
   let last = 0, raf = 0, ready = false, onScreen = true, restTimer = 0;
 
@@ -361,11 +435,12 @@
 
   const start = async () => {
     try {
-      const images = Promise.all([fetchBitmap(PHOTO), fetchBitmap(`${DIR}flux-a.webp?v=${VERSION}`)]);
+      const images = Promise.all([PHOTO, `${DIR}trajets.webp?v=${VERSION}`, `${DIR}visages.webp?v=${VERSION}`].map(url => fetchBitmap(url)));
       await loadGroup('A');
-      const [body, paths] = await images;
+      const [body, moves, faces] = await images;
       photo = await upload(body);
-      await upload(paths, flux);
+      paths = await upload(moves);
+      bare = await upload(faces);
       // On attend la fin de l’entrée animée du portrait avant de le remplacer.
       if (portrait.getAnimations) await Promise.all(portrait.getAnimations().map(a => a.finished.catch(() => {})));
     } catch {
@@ -384,9 +459,7 @@
       await new Promise(resolve => setTimeout(resolve, OPENING_END));
     }
     try {
-      const paths = fetchBitmap(`${DIR}flux-b.webp?v=${VERSION}`);
       await loadGroup('B');
-      await upload(await paths, flux, GRID.first * GRID.h);
     } catch {
       return; // la tête continue de tourner de gauche à droite
     }
