@@ -674,8 +674,8 @@ input,select,textarea{border:1px solid #47474b;background-color:#17171a;border-r
 .steps li:last-child{padding-bottom:0}
 .steps strong{font-weight:650;font-size:clamp(17px,1.35vw,21px);line-height:1.25}
 .steps span{font-size:15px;line-height:1.4;color:var(--muted)}
-.steps li:before{content:'';position:absolute;left:0;top:4px;width:17px;height:17px;border-radius:50%;border:2px solid var(--accent);background:radial-gradient(circle,var(--accent) 0 3px,var(--bg) 3.6px);z-index:1}
-.steps li:not(:last-child):after{content:'';position:absolute;left:7.5px;top:21px;bottom:-4px;width:2px;background:linear-gradient(var(--accent),#ff762559);transform-origin:top}
+.steps li:before{content:'';position:absolute;left:0;top:4px;box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:2px solid var(--accent);background:radial-gradient(circle,var(--accent) 0 3px,var(--bg) 3.6px);z-index:1}
+.steps li:not(:last-child):after{content:'';position:absolute;left:9px;top:24px;bottom:-4px;width:2px;background:linear-gradient(var(--accent),#ff762559);transform-origin:top}
 
 /* Horaires du jour, carte et listes déroulantes. */
 #contact dl>[aria-current]{color:var(--accent)}
