@@ -1,5 +1,5 @@
 /* Explorateur 3D : pleine largeur, sans cadre. Le texte flotte à côté de l’appareil. */
-.at{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,27vw,400px);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:clamp(24px,3vw,56px);width:100%;height:clamp(700px,100svh,1080px);padding:clamp(36px,5vh,64px) 6% 26px;overflow:hidden;scroll-margin-top:0}
+.at{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,27vw,400px);grid-template-rows:auto minmax(0,1fr) auto auto auto;column-gap:clamp(24px,3vw,56px);width:100%;height:clamp(700px,100svh,1080px);padding:clamp(36px,5vh,64px) 6% 26px;overflow:hidden;scroll-margin-top:0}
 .at::before{content:"";position:absolute;z-index:-3;inset:0;background:radial-gradient(52% 46% at 40% 60%,rgba(255,118,37,.13),rgba(255,118,37,.035) 55%,transparent 78%);pointer-events:none}
 .at::after{content:"";position:absolute;z-index:-3;inset:auto 0 0;height:26%;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 .at-stage{position:absolute;inset:0;z-index:-1;cursor:grab;touch-action:pan-y;outline-offset:-6px}
@@ -8,10 +8,7 @@
 .at-stage.is-live canvas{opacity:1}
 .at-still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:210px 36% 110px 6%;opacity:0;pointer-events:none;transition:opacity .4s}
 .is-flat .at-still,.is-loading .at-still{opacity:1}
-.is-loading .at-name{opacity:0}
-.is-flat .at-controls,.is-flat .at-name{visibility:hidden}
-.at-name{position:absolute;z-index:-2;top:232px;left:6%;width:72%;font:700 clamp(64px,11.4vw,210px)/.86 var(--font-display);letter-spacing:-.045em;color:#1d1a1b;text-wrap:balance;pointer-events:none;transition:opacity .6s var(--ease-out)}
-.is-focus .at-name{opacity:0}
+.is-flat .at-controls{visibility:hidden}
 .at-head{grid-column:1;pointer-events:none}
 .at-head h2{font-size:clamp(30px,3vw,48px)}
 .at-line{margin-top:8px;color:var(--muted);max-width:44ch}
@@ -52,8 +49,15 @@
 .at-controls input::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--accent) calc(var(--v)*100%),rgba(255,250,245,.22) 0)}
 .at-controls input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-8px;border-radius:50%;background:var(--ink)}
 .at-controls input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--ink)}
-.at-credit{grid-column:1/-1;grid-row:4;margin-top:10px;max-width:none;font-size:13px;color:#8f8a84;pointer-events:none}
-.at-tag{position:absolute;z-index:1;top:0;left:0;margin:-46px 0 0 26px;font-size:17px;font-weight:640;white-space:nowrap;text-shadow:0 0 14px #000,0 0 4px #000;pointer-events:none}
+.at-hint{grid-column:1;grid-row:4;margin-top:4px;font-size:15px;color:var(--muted);pointer-events:none;transition:opacity .5s}
+.at-hint.is-done{opacity:0}
+.at-credit{grid-column:1/-1;grid-row:5;margin-top:6px;max-width:none;font-size:13px;color:#8f8a84;pointer-events:none}
+.at-tag{position:absolute;z-index:1;top:0;left:0;margin:-46px 0 0 26px;font-size:17px;font-weight:640;white-space:nowrap;text-shadow:0 0 14px #000,0 0 4px #000,0 0 2px #000;pointer-events:none}
+.at-tag small,.at-tag span{display:block;font-size:14.5px;font-weight:500;line-height:1.4;color:var(--ink)}
+.at-tag small{margin-top:4px;color:var(--accent);font-weight:640}
+.at-tag::after{content:"";position:absolute;z-index:-1;inset:-16px -26px;background:rgba(9,9,11,.8);border-radius:40px;filter:blur(16px)}
+.at-tag.is-left{margin-left:-26px;translate:-100% 0;text-align:right}
+.at-tag.is-left::before{left:auto;right:-26px;transform-origin:right;transform:rotate(47deg)}
 .at-tag::before{content:"";position:absolute;left:-26px;top:38px;width:32px;height:1px;background:var(--accent);transform-origin:left;transform:rotate(-47deg)}
 .at-status{position:absolute;left:6%;bottom:112px;max-width:44ch;font-size:15px;color:var(--muted);pointer-events:none}
 @media(max-height:820px) and (min-width:901px){
@@ -68,12 +72,15 @@
   .at-devices::-webkit-scrollbar{display:none}
   .at-devices button{flex:none}
   .at-stage{position:relative;inset:auto;height:min(62svh,560px);scroll-margin-top:8px}
-  .at-name{top:176px;width:88%;font-size:clamp(58px,19vw,120px)}
   .at-controls{flex-wrap:wrap;gap:0 24px;order:3}
   .at-controls input{flex:1 0 60%}
   .at-controls button[data-act=turn]{margin-right:auto}
   .at-stage canvas{-webkit-mask:linear-gradient(transparent,#000 9%,#000 90%,transparent);mask:linear-gradient(transparent,#000 9%,#000 90%,transparent)}
   .at-controls button[data-act=play]{min-width:78px;font-size:17px}
+  .is-focus .at-stage{height:42svh}
+  .is-focus .at-side{order:2;margin-top:0;min-height:0}
+  .at-hint{order:2;width:88%;margin:0 auto 4px}
+  .is-focus .at-hint{display:none}
   .at-side{order:4;align-self:auto;max-height:none;overflow:visible;margin-top:18px;min-height:300px}
   .at-list{columns:2;column-gap:20px}
   .at-list li{break-inside:avoid}
