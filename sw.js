@@ -1,9 +1,9 @@
-const version = 'ot404-v27';
+const version = 'ot404-v26';
 const files = [
   './','./404.html','./styles.css?v=26','./script.js?v=26','./favicon.svg?v=25',
   './manifest.webmanifest?v=25','./assets/atelier/explorer.js?v=25',
   './assets/logo-ot404comp.png','./assets/fonts/ot404-trap.woff2','./assets/fonts/dm-sans-latin.woff2',
-  './assets/apple-touch-icon.png?v=25','./assets/portrait-face.webp?v=29','./assets/circuit-board-ot404.webp',
+  './assets/apple-touch-icon.png?v=25','./assets/portrait.webp?v=25','./assets/circuit-board-ot404.webp',
   './assets/technicien-ot404.jpg','./assets/poster-microsoudure.webp'
 ];
 const absolute = path => new URL(path,self.registration.scope).href;
