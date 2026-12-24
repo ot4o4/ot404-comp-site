@@ -221,10 +221,11 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/dm-sans-latin.woff2" crossorigin>
     <link rel="preload" as="image" href="assets/portrait.webp?v=25">
     <link rel="manifest" href="manifest.webmanifest?v=25">
-    <link rel="stylesheet" href="styles.css?v=26">
-    <script defer src="script.js?v=26"></script>
-    <script defer src="assets/regard/regard.js?v=28"></script>
-    <script type="module" src="assets/atelier/explorer.js?v=25"></script>
+    <link rel="stylesheet" href="styles.css?v=30">
+    <link rel="stylesheet" href="assets/atelier/atelier.css?v=30">
+    <script defer src="script.js?v=30"></script>
+    <script defer src="assets/regard/regard.js?v=30"></script>
+    <script type="module" src="assets/atelier/explorer.js?v=30"></script>
   </head>
   <body id="accueil">
     <a href="#contenu" class="skip">Aller au contenu</a>
@@ -283,96 +284,40 @@
       </div>
 
       <!-- EXPLORATEUR 3D INTERACTIF -->
-      <section id="explorer" class="section explorer-band" aria-labelledby="explorer-title">
-        <div class="wrap">
-          <div class="section-head">
-            <div>
-              <h2 id="explorer-title">Explorer en 3D</h2>
-            </div>
-            <p>Faites pivoter l’appareil et sélectionnez une pièce pour découvrir son rôle et les pannes fréquentes.</p>
-          </div>
-          <div class="device-picker" role="group" aria-label="Appareil à explorer">
-            <button type="button" data-device="phone" aria-pressed="true">
-              <img loading="lazy" width="256" height="144" src="https://media.sketchfab.com/models/708eaa5d195544918e5f70b69eedcdfa/thumbnails/90ba1f6a0c1f4264bba3727b51394fdc/9885ace72a6546428958c3da123bf5e4.jpeg" alt="">
-              <span>iPhone 12</span>
-            </button>
-            <button type="button" data-device="android" aria-pressed="false">
-              <img loading="lazy" width="256" height="144" src="https://media.sketchfab.com/models/d8b40a6562b548e28d43a996bafa047d/thumbnails/1785493f8a7341b98d5e2e491c101c3b/39f8def4e57f456086c26c50e4e2aa50.jpeg" alt="">
-              <span>Android</span>
-            </button>
-            <button type="button" data-device="pc" aria-pressed="false">
-              <img loading="lazy" width="256" height="144" src="https://media.sketchfab.com/models/bd6fb0ed93f3475b890a099fedecf351/thumbnails/044fa172a0a943d1ac28d63d8d79ef7f/3b607b2f760444958efa3bab2936044d.jpeg" alt="">
-              <span>PC fixe</span>
-            </button>
-            <button type="button" data-device="pad" aria-pressed="false">
-              <img loading="lazy" width="256" height="144" src="https://media.sketchfab.com/models/67de9f8ec85c4913a1d04061d8a2bf90/thumbnails/aeebe94d196142fca7f3a1dd77df5ce6/e630d8c4f8dc4925ae3903f2ad9adc39.jpeg" alt="">
-              <span>Manette</span>
-            </button>
-            <button type="button" data-device="headphones" aria-pressed="false">
-              <img loading="lazy" width="256" height="144" src="https://media.sketchfab.com/models/34c3711e43d847499d09453b02555fb1/thumbnails/57f8cee45cee4dfbb32b83efa90567b7/13d3429bd9e8433d9111f7cf313fca8c.jpeg" alt="">
-              <span>Casque</span>
-            </button>
-          </div>
-          <div class="explorer-shell">
-            <div class="stage-3d">
-              <div class="stage-top">
-                <div class="stage-top-left">
-                  <span class="engine-badge" aria-live="polite">iPhone 12</span>
-                  <button type="button" id="restore-parts-btn" class="restore-btn" hidden>Tout réafficher</button>
-                </div>
-                <div class="mode-switch" role="group" aria-label="Mode d’affichage 3D">
-                  <button type="button" data-mode="assembled" aria-pressed="false">Assemblé</button>
-                  <button type="button" data-mode="exploded" class="active" aria-pressed="true">Éclaté</button>
-                  <button type="button" data-mode="xray" aria-pressed="false">Rayons X</button>
-                </div>
-              </div>
-
-              <div class="sf-viewport">
-                <img id="device-still" loading="lazy" src="https://media.sketchfab.com/models/708eaa5d195544918e5f70b69eedcdfa/thumbnails/90ba1f6a0c1f4264bba3727b51394fdc/d3ae3746153b487195c91e334425fb24.jpeg" alt="iPhone 12">
-                <iframe hidden
-                  id="phone-frame"
-                  title="Modèle 3D interactif d’un smartphone démontable"
-                  allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
-                ></iframe>
-                <div id="phone-tooltip" class="canvas-tip" hidden></div>
-                <div id="phone-status" class="canvas-status" role="status">Chargement de la 3D…</div>
-              </div>
-
-              <div class="stage-bottom">
-                <button type="button" id="play-teardown-btn" class="play-btn" data-action="play" aria-label="Lancer l’animation de démontage" aria-pressed="false" title="Animer le démontage">
-                  <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
-                  <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" fill="currentColor" stroke="none"/></svg>
-                  <span>Démonter</span>
-                </button>
-
-                <label class="explode-control">
-                  <span>Démontage</span>
-                  <input id="explode-slider" type="range" min="0" max="100" value="100" aria-label="Niveau de démontage">
-                  <output id="explode-val" for="explode-slider">100%</output>
-                </label>
-
-                <div class="stage-tools" role="group" aria-label="Contrôles caméra">
-                  <button type="button" data-action="zoom-in" aria-label="Zoom avant" title="Zoom +"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-                  <button type="button" data-action="zoom-out" aria-label="Zoom arrière" title="Zoom −"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-                  <button type="button" data-action="flip" aria-label="Retourner l’appareil" title="Face / Dos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg></button>
-                  <button type="button" data-action="reset" aria-label="Réinitialiser la vue" title="Réinitialiser (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5"/></svg></button>
-                  <button type="button" data-action="fullscreen" aria-label="Plein écran" aria-pressed="false" title="Plein écran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-                </div>
-              </div>
-              <div class="stage-hint">
-                <span id="device-help">Glissez pour tourner · Pincez ou utilisez les boutons pour zoomer</span>
-                <span class="stage-credit"></span>
-              </div>
-            </div>
-            <aside class="inspector" aria-label="Composants">
-              <div class="chips-wrap">
-                <div class="chips-label"><h3>Pièces détachables</h3><span id="part-count"></span></div>
-                <div id="part-chips" class="part-chips"></div>
-              </div>
-              <div id="part-detail" class="part-detail" hidden></div>
-            </aside>
+      <section id="explorer" class="at" aria-labelledby="explorer-title">
+        <p class="at-name" aria-hidden="true">iPhone 18 Pro Max</p>
+        <div class="at-head">
+          <h2 id="explorer-title">Explorer en 3D</h2>
+          <p class="at-line">Il s’ouvre par l’avant ou par le dos.</p>
+          <div class="at-devices" role="group" aria-label="Appareil à explorer">
+            <button type="button" data-device="phone" aria-pressed="true">iPhone</button>
+            <button type="button" data-device="android" aria-pressed="false">Android</button>
+            <button type="button" data-device="mac" aria-pressed="false">MacBook</button>
+            <button type="button" data-device="ps5" aria-pressed="false">PlayStation</button>
+            <button type="button" data-device="pad" aria-pressed="false">Manette</button>
+            <button type="button" data-device="pc" aria-pressed="false">PC fixe</button>
+            <button type="button" data-device="headphones" aria-pressed="false">Casque</button>
           </div>
         </div>
+        <div class="at-stage" tabindex="0" role="img" aria-label="Appareil en 3D. Glissez ou utilisez les flèches pour le tourner, touchez une pièce pour l’examiner.">
+          <img class="at-still" loading="lazy" src="assets/atelier/still/phone.webp?v=30" alt="iPhone 18 Pro Max démonté, ses pièces en suspension">
+          <span class="at-tag" hidden></span>
+        </div>
+        <p class="at-status" role="status" hidden>Chargement de la 3D…</p>
+        <div class="at-side">
+          <ul class="at-list" aria-label="Pièces de l’appareil"></ul>
+          <div class="at-panel" hidden></div>
+        </div>
+        <div class="at-controls">
+          <button type="button" data-act="play">Remonter</button>
+          <input id="at-open" type="range" min="0" max="100" value="100" aria-label="Niveau de démontage">
+          <button type="button" data-act="xray" aria-pressed="false">Rayons X</button>
+          <button type="button" data-act="turn">Retourner</button>
+          <button type="button" data-act="out" aria-label="Zoom arrière"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" data-act="in" aria-label="Zoom avant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <p class="at-credit"></p>
+        <noscript><style>.at-still{opacity:1!important}.at-controls,.at-devices{display:none!important}</style></noscript>
       </section>
 
       <!-- SERVICES -->

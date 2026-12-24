@@ -284,7 +284,7 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
   }
   const blocks = [
     ...document.querySelectorAll(
-      '.section h2:not(.lit), .section-head p, .steps, .editorial p, .gallery > *, .device-picker, .explorer-shell > *,' +
+      '.section h2:not(.lit), .section-head p, .steps, .editorial p, .gallery > *, .at-devices, .at-side,' +
         '.list > details, .project-row, .reviews > *, #repairForm, #contact dl > div, #contact .actions, footer .row > *'
     )
   ];

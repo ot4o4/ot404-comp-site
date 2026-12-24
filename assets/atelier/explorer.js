@@ -1,347 +1,125 @@
-import {devices} from './devices.js?v=19'
+// Explorateur 3D : la scène vient de js/stage.js (three.js), les textes de pieces.js.
+import {devices} from './pieces.js?v=30'
 
-const section = document.querySelector('#explorer')
-const get = selector => section.querySelector(selector)
-const all = selector => Array.from(section.querySelectorAll(selector))
-const still = get('#device-still'), status = get('#phone-status')
-const chips = get('#part-chips'), details = get('#part-detail'), tip = get('#phone-tooltip')
-const slider = get('#explode-slider'), play = get('[data-action="play"]')
-const restore = get('#restore-parts-btn')
-const picker = all('[data-device]'), modes = all('[data-mode]')
-const motion = matchMedia('(prefers-reduced-motion: no-preference)')
-const state = {device:'phone', percent:100, index:-1, isolated:-1, hidden:new Set(), xray:false}
-let frame = get('#phone-frame'), credit = get('.stage-credit')
-let parts = [], viewer, session, generation = 0, animation = 0, destination = 100
-let hoverTimer, lastPercent, launched = false
-const pad = n => String(n).padStart(2,'0')
-const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>'
-function showTip(text, duration = 0) {
-  clearTimeout(hoverTimer)
-  tip.textContent = text || ''
-  tip.hidden = !text
-  if (duration) hoverTimer = setTimeout(()=>showTip(''),duration)
+const root = document.getElementById('explorer')
+const $ = q => root.querySelector(q)
+const host = $('.at-stage'), side = $('.at-side'), list = $('.at-list'), panel = $('.at-panel'), still = $('.at-still')
+const slider = $('#at-open'), play = $('[data-act="play"]'), xray = $('[data-act="xray"]'), tag = $('.at-tag'), status = $('.at-status')
+const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches, wide = matchMedia('(min-width:901px)')
+let key = 'phone', current = -1, stage, loading, target = 1, busy = 0, timer
+
+const el = (name,props = {},...kids) => { const e = Object.assign(document.createElement(name),props); e.append(...kids); return e }
+const data = () => devices[key]
+
+function texts() {
+  const d = data()
+  $('.at-name').textContent = d.name
+  $('.at-line').textContent = d.line
+  $('.at-credit').textContent = `Modèle dessiné par OT404 d’après ${d.source}. Les petits composants sont simplifiés.`
+  root.querySelectorAll('[data-device]').forEach(b => b.setAttribute('aria-pressed',b.dataset.device === key))
+  list.replaceChildren(...d.parts.map((p,i) => {
+    const b = el('button',{type:'button',textContent:p.name})
+    b.addEventListener('click',() => select(i,true))
+    b.addEventListener('pointerenter',e => e.pointerType === 'mouse' && stage?.hover(i))
+    b.addEventListener('pointerleave',() => stage?.hover(-1))
+    b.addEventListener('focus',() => b.matches(':focus-visible') && stage?.hover(i))
+    b.addEventListener('blur',() => stage?.hover(-1))
+    return el('li',{},b)
+  }))
 }
-function pressed(el,on) {
-  el.setAttribute('aria-pressed',String(on))
-  el.classList.toggle('active',on)
+function room() {
+  // La scène laisse la place au texte, à droite, sur grand écran.
+  const w = host.clientWidth, free = wide.matches ? (w-side.offsetLeft)/w : 0
+  stage?.layout({shift:free*.5*.92,lift:wide.matches ? -.05 : 0,fill:wide.matches ? .71 : .9})
 }
-function mode() {
-  return state.xray ? 'xray' : state.percent > 0 ? 'exploded' : 'assembled'
-}
-function progress() {
-  const n = Math.round(state.percent)
-  if (lastPercent !== n) {
-    slider.value = n
-    get('#explode-val').value = n+'%'
-    lastPercent = n
-  }
-  viewer?.update(state)
-}
-function nextPosition() {
-  return state.percent >= 99.9 || (destination === 0 && state.percent > 0) ? 0 : 100
-}
-function controls() {
-  const moving = Boolean(animation)
-  const disabled = !viewer
-  const label = moving ? 'Pause' : nextPosition() === 0 ? 'Remonter' : 'Démonter'
-  play.querySelector('span').textContent = label
-  play.querySelector('.icon-play').hidden = moving
-  play.querySelector('.icon-pause').hidden = !moving
-  play.setAttribute('aria-label',label)
-  play.title = label
-  pressed(play,moving)
-  modes.forEach(button => {
-    pressed(button,button.dataset.mode === mode())
-    button.disabled = disabled && button.dataset.mode === 'xray'
-  })
-  restore.hidden = state.isolated < 0 && !state.hidden.size
-  for (const el of [slider,play,...all('.stage-tools button:not([data-action="fullscreen"])')]) el.disabled = disabled
-  progress()
-}
-function stop() {
-  if (!animation) return
-  cancelAnimationFrame(animation)
-  animation = 0
-  controls()
-}
-function showAll() {
-  state.isolated = -1
-  state.hidden.clear()
-}
-function transition(to, duration) {
-  stop()
-  const start = state.percent, time = performance.now()
-  destination = to
-  if (!viewer || !duration || start === to) {
-    state.percent = to
-    controls()
-    return
-  }
-  function tick(now) {
-    const t = Math.min(1,Math.max(0,(now-time)/duration))
-    state.percent = start + (to-start)*t*t*(3-2*t)
-    if (t === 1) {
-      animation = 0
-      controls()
-    } else {
-      progress()
-      animation = requestAnimationFrame(tick)
-    }
-  }
-  animation = requestAnimationFrame(tick)
-  controls()
-}
-function changeMode(next) {
-  stop()
-  showAll()
-  state.xray = next === 'xray'
-  const target = state.xray ? 34 : next === 'assembled' ? 0 : 100
-  transition(target, motion.matches && !viewer?.film ? 900 : 0)
-  refreshPanel()
-}
-function playAnimation() {
-  if (animation) return stop()
-  showAll()
-  state.xray = false
-  const to = nextPosition()
-  transition(to,Math.max(450,Math.abs(state.percent-to)*(state.device === 'phone' ? 82 : 38)))
-  refreshPanel()
-}
-function refreshPanel() {
-  const isolated = state.isolated >= 0, removed = state.hidden.has(state.index)
-  const isolate = get('[data-part-action="isolate"]')
-  const remove = get('[data-part-action="toggle-hide"]')
-  if (isolate) {
-    isolate.textContent = isolated ? 'Tout afficher' : 'Isoler la pièce'
-    remove.textContent = removed ? 'Remettre la pièce' : 'Retirer la pièce'
-    pressed(isolate,isolated)
-    pressed(remove,removed)
-    isolate.disabled = remove.disabled = !viewer
-    remove.disabled ||= !removed && state.hidden.size === parts.length-1
-  }
-  for (const [i,button] of all('.part-chip').entries()) {
-    button.classList.toggle('is-hidden',state.hidden.has(i))
-    button.querySelector('small').hidden = !state.hidden.has(i)
-  }
-}
-function renderList() {
-  chips.replaceChildren()
-  get('#part-count').textContent = parts.length || '…'
-  parts.forEach((p,index)=>{
-    const btn = document.createElement('button')
-    btn.type = 'button'
-    btn.className = 'part-chip'
-    btn.innerHTML = `<span>${pad(index+1)}</span>${p.short || p.name}<small hidden>Retirée</small>${arrow}`
-    btn.onclick = () => selectPart(index,true)
-    chips.append(btn)
-  })
-}
-function renderDetail(focus) {
-  const i = state.index, p = parts[i]
-  get('.chips-wrap').hidden = Boolean(p)
-  details.hidden = !p
-  details.replaceChildren()
+function select(i,focus) {
+  const before = current
+  current = i
+  const p = data().parts[i]
+  root.classList.toggle('is-focus',!!p)
+  list.hidden = !!p; panel.hidden = !p
+  tag.hidden = true
   if (p) {
-    const faults = Array.isArray(p.faults) ? p.faults : [p.faults]
-    details.innerHTML = `<article class="part-card">
-      <div class="part-head">
-        <button type="button" data-clear-part>${arrow} Toutes les pièces</button>
-        <div class="part-sequence">
-          <button type="button" aria-label="Pièce précédente" data-step="-1">${arrow}</button>
-          <span class="part-num">${pad(i+1)} / ${parts.length}</span>
-          <button type="button" aria-label="Pièce suivante" data-step="1">${arrow}</button>
-        </div>
-      </div>
-      <h3 tabindex="-1">${p.name}</h3>
-      <div class="part-3d-actions">
-        <button type="button" class="part-3d-btn" data-part-action="isolate"></button>
-        <button type="button" class="part-3d-btn" data-part-action="toggle-hide"></button>
-      </div>
-      <div class="part-block"><h4>Son rôle</h4><p>${p.definition || p.description}</p></div>
-      <div class="part-block"><h4>Pannes fréquentes</h4>
-        <ul class="fault-list">${faults.map(text=>`<li>${text}</li>`).join('')}</ul>
-      </div>
-      ${p.repair ? `<div class="part-block part-atelier"><h4>À l’atelier</h4><p>${p.repair}</p></div>` : ''}
-      <button type="button" class="pill" data-report-part>Décrire ma panne ${arrow}</button>
-    </article>`
-    get('[data-clear-part]').onclick = () => {
-      selectPart(-1)
-      chips.children[i]?.focus({preventScroll:true})
-    }
-    for (const step of all('[data-step]')) step.onclick = () => {
-      const n = Number(step.dataset.step)
-      selectPart((i+n+parts.length)%parts.length)
-      get(`[data-step="${n}"]`).focus({preventScroll:true})
-    }
-    get('[data-part-action="isolate"]').onclick = () => {
-      stop()
-      state.hidden.clear()
-      state.isolated = state.isolated < 0 ? i : -1
-      controls()
-      refreshPanel()
-    }
-    get('[data-part-action="toggle-hide"]').onclick = () => {
-      stop()
-      state.isolated = -1
-      if (state.hidden.has(i)) state.hidden.delete(i)
-      else state.hidden.add(i)
-      controls()
-      refreshPanel()
-    }
-    get('[data-report-part]').onclick = () => {
-      fullscreen(false)
-      const type = devices[state.device].type
-      const issue = devices[state.device].issue + ' · ' + p.name
-      document.getElementById('repairForm').dispatchEvent(new CustomEvent('quote-part',{detail:{type,issue}}))
-    }
-    if (focus) get('.part-card h3').focus({preventScroll:true})
-  }
-  get('.inspector').scrollTop = 0
-  refreshPanel()
+    if (target < .99) open(1,1200)
+    const items = a => el('ul',{},...a.map(t => el('li',{textContent:t})))
+    const title = el('h3',{textContent:p.name,tabIndex:-1})
+    const step = (d,label) => { const b = el('button',{type:'button',className:'at-text',textContent:label}); b.addEventListener('click',() => select((current+d+data().parts.length)%data().parts.length,true)); return b }
+    const back = el('button',{type:'button',className:'at-text',textContent:'Toutes les pièces'}), ask = el('button',{type:'button',className:'at-ask',textContent:'Décrire ma panne'})
+    back.addEventListener('click',() => select(-1,true))
+    ask.addEventListener('click',() => document.getElementById('repairForm').dispatchEvent(new CustomEvent('quote-part',{detail:{type:data().type,issue:data().issue+' · '+p.name}})))
+    panel.replaceChildren(
+      title,el('p',{className:'at-def',textContent:p.definition}),
+      el('h4',{textContent:'Symptômes fréquents'}),items(p.symptoms),
+      el('h4',{textContent:'Pannes fréquentes'}),items(p.faults),
+      el('h4',{textContent:'À l’atelier'}),el('p',{textContent:p.repair}),
+      el('h4',{textContent:'Bon réflexe'}),el('p',{textContent:p.tip}),
+      el('div',{className:'at-moves'},ask,step(-1,'Précédente'),step(1,'Suivante'),back))
+    side.scrollTop = 0
+    if (focus) title.focus({preventScroll:true})
+  } else if (focus) list.children[Math.max(before,0)]?.firstChild.focus({preventScroll:true})
+  stage?.select(i)
+  room()
+  if (p && !wide.matches && host.getBoundingClientRect().top < -30) host.scrollIntoView({block:'start',behavior:reduced ? 'auto' : 'smooth'})
 }
-function selectPart(index,fromList=false) {
-  if (index >= 0 && !parts[index]) return
-  stop()
-  showTip('')
-  if (state.isolated !== -1) state.isolated = index
-  state.index = index
-  if (index >= 0 && !fromList) showTip(parts[index].short || parts[index].name,1700)
-  renderDetail(fromList)
-  if (fromList && state.percent < 15 && !state.xray) transition(100,motion.matches ? 900 : 0)
-  else controls()
-  if (index >= 0 && matchMedia('(max-width: 980px)').matches) {
-    const box = get('.inspector').getBoundingClientRect()
-    if (box.top < 0 || box.top > innerHeight-210) {
-      const shift = box.top - Math.max(160,innerHeight - 235)
-      const parent = section.classList.contains('is-fullscreen') ? section : window
-      parent.scrollBy({top:shift,behavior:motion.matches ? 'smooth' : 'instant'})
-    }
-  }
+function open(to,ms) {
+  target = to
+  play.textContent = to > .5 ? 'Remonter' : 'Démonter'
+  stage?.explode(to,ms)
+  if (!stage) slider.value = to*100
 }
-function unavailable() {
-  stop()
-  viewer = null
-  frame.hidden = true
-  still.hidden = false
-  status.hidden = true
-  const help = get('#device-help')
-  help.classList.add('fallback')
-  help.innerHTML = 'La 3D n’a pas pu se charger. <button type="button">Réessayer</button>'
-  help.querySelector('button').onclick = () => openDevice(state.device)
-  controls()
-  refreshPanel()
+function frame(at,value) {
+  if (document.activeElement !== slider || !slider.matches(':active')) slider.value = Math.round(value*100)
+  slider.style.setProperty('--v',value)
+  tag.hidden = !at || current >= 0
+  if (!tag.hidden) { tag.textContent = data().parts.find(p => p.id === stage.parts[at.index])?.name || ''; tag.style.transform = `translate(${Math.round(at.x)}px,${Math.round(at.y)}px)` }
 }
-// Chaque appareil reçoit une iframe neuve pour libérer la mémoire du précédent.
-function renewFrame() {
-  const next = frame.cloneNode(false)
-  next.removeAttribute('src')
-  next.title = 'Modèle 3D · ' + devices[state.device].name
-  next.hidden = false
-  frame.replaceWith(next)
-  frame = next
+async function show(next,intro) {
+  const mine = ++busy
+  key = next; current = -1
+  clearTimeout(timer)
+  texts(); select(-1); xray.setAttribute('aria-pressed','false')
+  still.src = `assets/atelier/still/${key}.webp?v=30`; still.alt = `${data().name} démonté, ses pièces en suspension`
+  if (!stage) return
+  host.classList.remove('is-live')
+  if (!intro) await new Promise(r => setTimeout(r,reduced ? 0 : 260))
+  if (mine !== busy) return
+  try { if (!await stage.load(key,reduced ? 1 : 0)) return } catch { fail(); return }
+  // L’ordre des fiches et celui du modèle diffèrent : on passe par l’identifiant.
+  room(); stage.reset(); host.classList.add('is-live'); status.hidden = true
+  if (reduced) open(1); else { target = 1; play.textContent = 'Remonter'; timer = setTimeout(() => open(1,3600),intro ? 1500 : 900) }
 }
-async function openDevice(key,percent=100) {
-  if (!Object.prototype.hasOwnProperty.call(devices,key)) return
-  launched = true
-  const epoch = ++generation, device = devices[key]
-  stop()
-  session?.abort()
-  session = new AbortController()
-  viewer = null
-  state.device = key
-  state.percent = percent
-  state.index = -1
-  destination = 100
-  state.xray = false
-  showAll()
-  parts = device.parts
-  showTip('')
-  renderList()
-  renderDetail()
-  picker.forEach(button=>pressed(button,button.dataset.device===key))
-  const tab = picker.find(button=>button.dataset.device === key), row = tab.parentElement
-  row.scrollTo({left:tab.offsetLeft-row.offsetLeft-(row.clientWidth-tab.offsetWidth)/2,behavior:motion.matches ? 'smooth' : 'instant'})
-  get('.engine-badge').textContent = device.name
-  credit.innerHTML = `Modèle 3D <a href="${device.link}" target="_blank" rel="noopener">${device.title}</a> par ${device.author}, sur Sketchfab`
-  still.src = device.poster
-  still.alt = device.name
-  still.hidden = status.hidden = false
-  status.textContent = 'Chargement de la 3D…'
-  const help = get('#device-help')
-  help.classList.remove('fallback')
-  help.textContent = 'Glissez pour tourner · Pincez pour zoomer · Touchez une pièce'
-  renewFrame()
-  controls()
-  try {
-    const {loadViewer} = await import('./viewer.js?v=19')
-    if (epoch !== generation) return
-    const result = await loadViewer(frame,device,i=>selectPart(i),session.signal)
-    if (epoch !== generation) return
-    viewer = result
-    controls()
-    refreshPanel()
-    setTimeout(()=>{ if (epoch === generation) still.hidden = status.hidden = true },350)
-  } catch {
-    if (epoch === generation) unavailable()
-  }
+function fail() { stage = undefined; host.classList.remove('is-live'); root.classList.add('is-flat'); status.hidden = false; status.textContent = 'Votre navigateur n’affiche pas la 3D. Choisissez une pièce dans la liste.' }
+function start() {
+  return loading ||= (async () => {
+    status.hidden = false
+    try {
+      const {createStage} = await import('./js/stage.js?v=30')
+      const photo = new Image(); photo.src = 'assets/portrait.webp'
+      const raw = await createStage(host,{photo,reduced,onPick:i => { const id = raw.parts[i]; const n = data().parts.findIndex(p => p.id === id); if (n >= 0) select(n); else if (current >= 0) select(-1) },onHover(){},onFrame:frame})
+      const index = i => i < 0 ? -1 : raw.parts.indexOf(data().parts[i].id)
+      stage = {load:raw.load,explode:raw.explode,layout:raw.layout,reset:raw.reset,turn:raw.turn,zoomBy:raw.zoomBy,xray:raw.xray,show:raw.show,snapshot:raw.snapshot,get parts() { return raw.parts },select:i => raw.select(index(i)),hover:i => raw.hover(index(i))}
+      await show(key,true)
+    } catch (e) { console.warn('3D indisponible',e); fail() }
+  })()
 }
-function fullscreen(active) {
-  if (active === section.classList.contains('is-fullscreen')) return
-  section.classList.toggle('is-fullscreen', active)
-  document.body.classList.toggle('explorer-lock',active)
-  const btn = get('[data-action="fullscreen"]')
-  pressed(btn,active)
-  btn.title = active ? 'Quitter le plein écran' : 'Plein écran'
-  btn.setAttribute('aria-label',btn.title)
-  for (const child of section.parentElement.children) if (child !== section) child.inert = active
-  for (const el of document.querySelectorAll('footer,.skip')) el.inert = active
-  btn.focus({preventScroll:true})
-}
-for (const btn of picker) btn.onclick = () => openDevice(btn.dataset.device)
-for (const btn of modes) btn.onclick = () => changeMode(btn.dataset.mode)
-play.onclick = playAnimation
-restore.onclick = () => {
-  showAll()
-  controls()
-  refreshPanel()
-}
-slider.oninput = () => {
-  stop()
-  state.isolated = -1
-  state.percent = +slider.value
-  destination = 100
-  state.xray = false
-  controls()
-  refreshPanel()
-}
-const actions = {
-  'zoom-in':()=>viewer?.zoom(1.22),'zoom-out':()=>viewer?.zoom(1/1.22), flip:()=>viewer?.flip(),
-  reset:()=>{ stop(); showAll(); state.xray = false; viewer?.reset(); selectPart(-1) },
-  fullscreen:()=>fullscreen(!section.classList.contains('is-fullscreen'))
-}
-for (const btn of all('.stage-tools button')) btn.onclick = actions[btn.dataset.action]
-document.addEventListener('keydown',e=>{
-  if (e.key === 'Escape') fullscreen(false)
-  if (e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.altKey && !e.metaKey && section.contains(e.target)) actions.reset()
+
+root.querySelectorAll('[data-device]').forEach(b => b.addEventListener('click',() => b.dataset.device !== key && show(b.dataset.device)))
+slider.addEventListener('input',() => { clearTimeout(timer); open(slider.value/100,0) })
+root.querySelector('.at-controls').addEventListener('click',e => {
+  const act = e.target.closest('[data-act]')?.dataset.act
+  if (act === 'play') { clearTimeout(timer); if (current >= 0) select(-1); open(target > .5 ? 0 : 1,2600) }
+  if (act === 'xray') { const on = xray.getAttribute('aria-pressed') !== 'true'; xray.setAttribute('aria-pressed',on); if (current >= 0) select(-1); stage?.xray(on) }
+  if (act === 'turn') stage?.turn(Math.PI)
+  if (act === 'in') stage?.zoomBy(1.3)
+  if (act === 'out') stage?.zoomBy(1/1.3)
 })
-document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop() })
-window.ot404Explorer = {
-  open(mode='exploded',key=state.device) {
-    section.scrollIntoView({block:'start'})
-    if (!launched || key !== state.device) openDevice(key,mode === 'assembled' ? 0 : 100)
-    else changeMode(mode)
-  },
-  selectPart, setMode:changeMode,
-  getState:()=>({device:state.device,ready:!!viewer,mode:mode(),explodePct:state.percent,
-    selectedPart:state.index, isolatedPart:state.isolated,hiddenCount:state.hidden.size,
-    indexedNodes:viewer?.indexedNodes ?? 0,emptyParts:viewer?.emptyParts})
-}
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(([entry])=>{
-    if (entry.isIntersecting) {
-      observer.disconnect()
-      if (!launched) openDevice('phone')
-    }
-  },{rootMargin:'40px 0px'})
-  observer.observe(get('.sf-viewport'))
-} else openDevice('phone')
+root.addEventListener('keydown',e => { if (e.key === 'Escape' && current >= 0) select(-1,true) })
+host.addEventListener('keydown',e => { const t = {ArrowLeft:-.35,ArrowRight:.35}[e.key]; if (t) { stage?.turn(t); e.preventDefault() } })
+wide.addEventListener('change',room); addEventListener('resize',room)
+
+texts()
+new IntersectionObserver((entries,o) => { if (entries.some(e => e.isIntersecting)) { o.disconnect(); start() } },{rootMargin:'60% 0px'}).observe(root)
+new IntersectionObserver(entries => stage?.show(entries.at(-1).isIntersecting)).observe(host)
+document.addEventListener('visibilitychange',() => stage?.show(!document.hidden && host.getBoundingClientRect().bottom > 0))
+export const explorer = {show,select,start,get stage() { return stage }}
+if (location.hostname === 'localhost') window.explorer = explorer
