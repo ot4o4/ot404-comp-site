@@ -769,6 +769,8 @@ select{
 .lg-art{position:absolute;left:50%;top:50%;translate:-50% -50%}
 .lg-drc-app .lg-art{width:90%;aspect-ratio:446/246}
 .lg-kya-app .lg-art{width:78%;aspect-ratio:539/540}
+.lg-teranga-app{background:#d95b26}
+.lg-teranga-app .lg-art{width:95%;aspect-ratio:849/551}
 @media(max-width:1080px){.project-row{grid-template-columns:88px minmax(0,1fr) auto}}
 @media(max-width:700px){
   .project-row{grid-template-columns:68px minmax(0,1fr) auto;gap:8px 16px}
@@ -797,6 +799,12 @@ select{
   .play .lg-toque{animation-name:lg-chapeau;animation-delay:.55s;animation-duration:.95s}
   .play .lg-goutte-1{animation-name:lg-surgit;animation-delay:.9s}
   .play .lg-goutte-2{animation-name:lg-surgit;animation-delay:1s}
+  .lg-teranga-app .lg-teranga{transform-origin:50% 50%}
+  .lg-teranga-app .lg-ville{transform-origin:50% 40%}
+  .lg-teranga-app .lg-pirogue{transform-origin:50% 80%}
+  .play .lg-teranga{animation-name:lg-surgit;animation-duration:.68s}
+  .play .lg-ville{animation-name:lg-ville;animation-delay:.32s;animation-duration:.85s}
+  .play .lg-pirogue{animation-name:lg-pirogue;animation-delay:.5s;animation-duration:.95s}
 }
 @keyframes lg-ecrit{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -4% -10% 0)}}
 @keyframes lg-point{0%{opacity:0;transform:translate(-160%,-260%)}35%{opacity:1;transform:none}55%{transform:translateY(-55%)}72%{transform:none}84%{transform:translateY(-14%)}}
@@ -807,6 +815,8 @@ select{
 @keyframes lg-defile{to{transform:translate(56px,56px)}}
 @keyframes lg-chapeau{0%{opacity:0;transform:translate(-12%,-120%) rotate(-30deg)}40%{opacity:1;transform:translateY(4%) rotate(7deg)}58%{transform:translateY(-10%) rotate(-5deg)}76%{transform:translateY(1%) rotate(2deg)}}
 @keyframes lg-tourne{from{opacity:0;transform:rotate(-120deg)}}
+@keyframes lg-ville{0%{opacity:0;transform:translateY(28%) scale(.86)}68%{opacity:1;transform:translateY(-3%) scale(1.02)}100%{opacity:1;transform:none}}
+@keyframes lg-pirogue{0%{opacity:0;transform:translate(-14%,14%) rotate(-8deg)}58%{opacity:1;transform:translate(2%,-1%) rotate(3deg)}80%{transform:translate(-1%,0) rotate(-1.5deg)}100%{opacity:1;transform:none}}
 
 /* Logo de l’en-tête : le long O s’étire et pousse « MP. », puis le point rebondit. */
 .logo-vif{display:block;height:auto;fill:#fff;stroke:none;overflow:visible}
